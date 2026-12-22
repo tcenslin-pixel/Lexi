@@ -1,6 +1,12 @@
 const PROVIDER_DEFAULTS = {
   'gemini-standard': 'gemini-2.0-flash',
   grok: 'grok-3-mini',
+  groq: 'llama-3.3-70b-versatile',
+};
+
+const OPENAI_PROVIDERS = {
+  grok: 'https://api.x.ai/v1/chat/completions',
+  groq: 'https://api.groq.com/openai/v1/chat/completions',
 };
 
 export class StandardVoiceClient {
@@ -24,7 +30,7 @@ export class StandardVoiceClient {
     this.stop();
     this.apiKey = apiKey;
     this.provider = provider || 'grok';
-    this.model = model || PROVIDER_DEFAULTS[this.provider] || 'grok-3-mini';
+    this.model = model || PROVIDER_DEFAULTS[this.provider] || 'llama-3.3-70b-versatile';
     if (volume !== undefined) this.volume = volume;
     const response = await fetch('config/lexi-personality.json');
     this.personality = await response.json();
@@ -119,7 +125,7 @@ export class StandardVoiceClient {
 
   async callBrain(text) {
     if (this.provider === 'gemini-standard') return this.callGemini(text);
-    return this.callGrok(text);
+    return this.callOpenAI(text);
   }
 
   async callGemini(text) {
@@ -154,13 +160,13 @@ export class StandardVoiceClient {
     return reply;
   }
 
-  async callGrok(text) {
+  async callOpenAI(text) {
     const messages = [
       { role: 'system', content: this.personality.systemInstruction },
       ...this.history.map((entry) => ({ role: entry.role, content: entry.text })),
       { role: 'user', content: text },
     ];
-    const response = await fetch('https://api.x.ai/v1/chat/completions', {
+    const response = await fetch(OPENAI_PROVIDERS[this.provider], {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -174,11 +180,11 @@ export class StandardVoiceClient {
       const message =
         (apiError && apiError.message) ||
         (typeof apiError === 'string' ? apiError : '') ||
-        `Grok request failed with status ${response.status}`;
+        `AI request failed with status ${response.status}`;
       throw new Error(message);
     }
     const reply = (data.choices?.[0]?.message?.content || '').trim();
-    if (!reply) throw new Error('Grok returned an empty reply.');
+    if (!reply) throw new Error('The AI returned an empty reply.');
     this.history.push({ role: 'user', text });
     this.history.push({ role: 'assistant', text: reply });
     this.trimHistory();

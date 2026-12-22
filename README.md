@@ -33,6 +33,14 @@ it is never written into the app code and never touches another server.
 If you prefer a backend (short-lived tokens, key held only on the server), use the local or Render
 setup below instead — leave the direct key empty and the app uses the server automatically.
 
+### Groq Cloud free API mode
+
+1. Create a free API key at [console.groq.com](https://console.groq.com) (free tier, no credit
+   card required).
+2. In the app: **Settings → Connection type → Groq Cloud**, paste the key → **Save key & connect**.
+3. Default model is `llama-3.3-70b-versatile`; adjust the Model field if you prefer a different one.
+4. Voice uses your phone's built-in speech recognition and synthesis (free — use Chrome).
+
 ### Grok free API mode (recommended for zero cost)
 
 1. Create a free API key at [console.x.ai](https://console.x.ai) — new accounts receive free trial

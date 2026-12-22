@@ -6,6 +6,7 @@ const VOICES = [
 function providerDefaultModel(provider) {
   if (provider === 'gemini-standard') return 'gemini-2.0-flash';
   if (provider === 'grok') return 'grok-3-mini';
+  if (provider === 'groq') return 'llama-3.3-70b-versatile';
   return 'gemini-2.5-flash-native-audio-preview';
 }
 
