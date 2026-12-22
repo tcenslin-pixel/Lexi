@@ -259,6 +259,10 @@ function createLiveClient() {
       setOrbStatus('Speaking');
     },
     onTurnComplete: handleTurnComplete,
+    onError: (message) => {
+      manualStop = true;
+      addSystemBubble(message);
+    },
   });
 }
 

@@ -27,7 +27,7 @@ const RESPONSE_MODALITIES = (process.env.GEMINI_RESPONSE_MODALITIES || 'AUDIO,TE
   .filter(Boolean);
 const DEFAULT_VOICE = process.env.GEMINI_VOICE || 'Kore';
 const WEBSOCKET_URL =
-  'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
+  'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained';
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',

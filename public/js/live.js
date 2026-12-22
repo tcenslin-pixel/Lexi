@@ -68,9 +68,12 @@ export class LiveClient {
       this.handleMessage(message);
     };
 
-    socket.onclose = () => {
+    socket.onclose = (event) => {
       this.connected = false;
       this.handlers.onStatus('disconnected');
+      if (event.reason && this.handlers.onError) {
+        this.handlers.onError(event.reason);
+      }
     };
 
     socket.onerror = () => {
@@ -79,6 +82,9 @@ export class LiveClient {
   }
 
   handleMessage(message) {
+    if (message.error && this.handlers.onError) {
+      this.handlers.onError(message.error.message || JSON.stringify(message.error));
+    }
     if (message.setupComplete) {
       this.connected = true;
       this.handlers.onReady();
