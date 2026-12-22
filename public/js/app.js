@@ -9,6 +9,7 @@ import { initImageStudio } from './image-studio.js';
 
 const SPEECH_THRESHOLD = 0.015;
 const SPEECH_END_DELAY = 1400;
+const DEFAULT_FISH_VOICE_ID = '9a9cf47702da476aa4629e2506d4a857';
 
 const splash = document.getElementById('splash');
 const mainScreen = document.getElementById('main');
@@ -46,7 +47,7 @@ const preferences = {
   directKey: '',
   directModel: '',
   connectionType: 'fish',
-  fishVoiceId: '',
+  fishVoiceId: DEFAULT_FISH_VOICE_ID,
 };
 
 let live = null;
@@ -392,7 +393,7 @@ async function loadPreferences() {
   preferences.directKey = (await store.getPreference('directKey', '')) || '';
   preferences.directModel = (await store.getPreference('directModel', '')) || '';
   preferences.connectionType = (await store.getPreference('connectionType', 'fish')) || 'fish';
-  preferences.fishVoiceId = (await store.getPreference('fishVoiceId', '')) || '';
+  preferences.fishVoiceId = (await store.getPreference('fishVoiceId', DEFAULT_FISH_VOICE_ID)) ?? DEFAULT_FISH_VOICE_ID;
   player.setVolume(preferences.volume);
 }
 

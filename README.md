@@ -30,9 +30,9 @@ speech-to-speech conversation.
 ## Fish AI voice agent (default)
 
 1. In the Fish console, **publish** your agent and enable **Public access** on its Deploy page.
-2. Open the app and tap the **call button** to start a call.
-3. To use a specific Fish voice, open **Settings → Fish voice** and pick one (for example
-   *Lexi*). *Agent default* uses the agent's configured voice. Additional voices can be added by
+2. Open the app; LEXI starts automatically after the splash, or use the **call button** if your browser requires permission.
+3. **Hannah** is the default Fish voice. To use another voice, open **Settings → Fish voice** and pick one
+   (for example *Lexi*). *Agent default* uses the agent's configured voice. Additional voices can be added by
    their voice ID from your Fish console Voice Library.
 
 The app loads the Fish Web SDK from a CDN and connects with the agent ID only. Orb states and chat
