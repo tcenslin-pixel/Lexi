@@ -13,6 +13,7 @@ export function initSettings({ preferences, callbacks }) {
   const settingsScreen = document.getElementById('settings');
   const directKeyInput = document.getElementById('direct-key-input');
   const directModelInput = document.getElementById('direct-model-input');
+  const connectionTypeSelect = document.getElementById('connection-type');
 
   for (const voice of VOICES) {
     const option = document.createElement('option');
@@ -26,6 +27,11 @@ export function initSettings({ preferences, callbacks }) {
   autolistenToggle.checked = preferences.autoListen;
   directKeyInput.value = preferences.directKey || '';
   directModelInput.value = preferences.directModel || '';
+  connectionTypeSelect.value = preferences.connectionType || 'gemini';
+
+  connectionTypeSelect.addEventListener('change', () => {
+    callbacks.onConnectionTypeChange(connectionTypeSelect.value);
+  });
 
   document.getElementById('save-direct-btn').addEventListener('click', () => {
     const apiKey = directKeyInput.value.trim();

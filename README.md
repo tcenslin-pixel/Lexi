@@ -52,6 +52,18 @@ Open **http://localhost:3000**.
 | `GEMINI_VOICE` | `Kore` | Default voice (changeable in Settings) |
 | `PORT` | `3000` | Server port |
 
+### Fish AI voice agent
+
+LEXI-AI can also connect to a [Fish Audio](https://fish.audio) voice agent as an alternative
+connection type (public agent — no API key or backend needed):
+
+1. In the Fish console, **publish** your agent and enable **Public access** on its Deploy page.
+2. In the app: **Settings → Connection type → Fish AI voice agent**, then tap **Start Fish voice call**.
+3. The app loads the Fish Web SDK from a CDN and connects with the agent ID only.
+
+Orb states and chat transcripts are driven by Fish SDK events. If you see `agent_not_public`,
+complete step 1 first.
+
 ## Direct connection (no server)
 
 The fastest way to use LEXI-AI — no backend needed:

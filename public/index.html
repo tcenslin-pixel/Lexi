@@ -90,6 +90,13 @@
       </button>
     </header>
     <div id="settings-body">
+      <div class="setting-row">
+        <label for="connection-type">Connection type</label>
+        <select id="connection-type">
+          <option value="gemini">Gemini Live</option>
+          <option value="fish">Fish AI voice agent</option>
+        </select>
+      </div>
       <div class="setting-row column">
         <label for="direct-key-input">Direct connection (no server needed)</label>
         <input id="direct-key-input" type="password" placeholder="Paste your Gemini API key" autocomplete="off" />
