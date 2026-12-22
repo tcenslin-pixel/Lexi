@@ -33,6 +33,21 @@ it is never written into the app code and never touches another server.
 If you prefer a backend (short-lived tokens, key held only on the server), use the local or Render
 setup below instead — leave the direct key empty and the app uses the server automatically.
 
+### Grok free API mode (recommended for zero cost)
+
+1. Create a free API key at [console.x.ai](https://console.x.ai) — new accounts receive free trial
+   credits, no credit card required for the trial.
+2. In the app: **Settings → Connection type → Grok**, paste the key → **Save key & connect**.
+3. Default model is `grok-3-mini`. If your account lists different models, type one in the Model
+   field.
+4. Voice uses your phone's built-in speech recognition and speech synthesis (free — use Chrome on
+   Android). Tap anywhere while LEXI is speaking to interrupt her.
+
+### Gemini standard mode
+
+Choose **Gemini standard** under Connection type to use your existing Gemini key with Gemini's
+regular chat API instead of the Live API. Same free phone-voice setup.
+
 ## Hosting on GitHub Pages (free, no server)
 
 1. On GitHub, open your repo → **Settings** → **Pages**.

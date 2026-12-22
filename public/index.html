@@ -91,9 +91,15 @@
     </header>
     <div id="settings-body">
       <div class="setting-row column">
-        <label for="direct-key-input">Direct connection — no server needed</label>
-        <input id="direct-key-input" type="password" placeholder="Paste your Gemini API key" autocomplete="off" />
-        <input id="direct-model-input" type="text" placeholder="Model: gemini-2.5-flash-native-audio-preview" autocomplete="off" />
+        <label for="direct-provider">Connection type</label>
+        <select id="direct-provider">
+          <option value="live">Gemini Live (speech-to-speech)</option>
+          <option value="gemini-standard">Gemini standard (phone voice)</option>
+          <option value="grok">Grok (free API + phone voice)</option>
+        </select>
+        <label for="direct-key-input">API key</label>
+        <input id="direct-key-input" type="password" placeholder="Paste your API key" autocomplete="off" />
+        <input id="direct-model-input" type="text" placeholder="Model: grok-3-mini" autocomplete="off" />
         <button id="save-direct-btn" class="wide-btn">Save key &amp; connect</button>
         <button id="remove-direct-btn" class="wide-btn danger">Remove saved key</button>
         <p class="settings-note">Your key is stored only in this browser on this device and sent directly to Google. It is never written into the app code.</p>

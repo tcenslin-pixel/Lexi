@@ -447,7 +447,8 @@ body {
   text-align: right;
 }
 
-#voice-select {
+#voice-select,
+#direct-provider {
   padding: 9px 14px;
   border-radius: 12px;
   border: 1px solid var(--glass-border);
