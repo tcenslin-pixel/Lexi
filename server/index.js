@@ -20,7 +20,7 @@ if (existsSync(envPath)) {
 
 const PORT = Number(process.env.PORT || 3000);
 const API_KEY = process.env.GEMINI_API_KEY || '';
-const MODEL = process.env.GEMINI_LIVE_MODEL || 'gemini-2.5-flash-native-audio-preview';
+const MODEL = process.env.GEMINI_LIVE_MODEL || 'gemini-4-live';
 const RESPONSE_MODALITIES = (process.env.GEMINI_RESPONSE_MODALITIES || 'AUDIO,TEXT')
   .split(',')
   .map((value) => value.trim())
@@ -48,19 +48,25 @@ function sendJson(res, status, body) {
 }
 
 async function createEphemeralToken() {
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/${MODEL}:createToken?key=${API_KEY}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({}),
-    }
-  );
+  const expireTime = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+  const newSessionExpireTime = new Date(Date.now() + 60 * 1000).toISOString();
+  const response = await fetch('https://generativelanguage.googleapis.com/v1beta/auth_tokens', {
+    method: 'POST',
+    headers: {
+      'x-goog-api-key': API_KEY,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ uses: 1, expireTime, newSessionExpireTime }),
+  });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     throw new Error(data?.error?.message || `Gemini API request failed with status ${response.status}`);
   }
-  return data.token;
+  const tokenName = data?.token?.name || data?.name;
+  if (!tokenName) {
+    throw new Error('Gemini did not return an ephemeral token.');
+  }
+  return { name: tokenName, expireTime: data?.token?.expireTime || data?.expireTime || expireTime };
 }
 
 async function serveStatic(res, pathname) {
@@ -105,7 +111,7 @@ const server = http.createServer(async (req, res) => {
       }
       const token = await createEphemeralToken();
       return sendJson(res, 200, {
-        token: token.token,
+        token: token.name,
         expireTime: token.expireTime,
         model: MODEL,
         responseModalities: RESPONSE_MODALITIES,

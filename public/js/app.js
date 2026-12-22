@@ -45,6 +45,9 @@ const preferences = {
 let live = null;
 let standardClient = null;
 let settings = null;
+let manualStop = false;
+let reconnectTimer = null;
+let reconnectAttempts = 0;
 let userSpeaking = false;
 let lastSpeechAt = 0;
 let wasSpeaking = false;
@@ -193,6 +196,8 @@ async function startVoiceSession() {
   if (usesStandardVoice()) {
     return startStandardSession();
   }
+  manualStop = false;
+  player.stop();
   setConnectionIndicator('connecting');
   setOrbStatus('Connecting…');
   try {
@@ -216,11 +221,7 @@ async function startVoiceSession() {
   }
   try {
     live.setVoice(preferences.voice);
-    await live.connect(
-      preferences.directKey
-        ? { apiKey: preferences.directKey, model: preferences.directModel }
-        : null
-    );
+    await live.connect();
   } catch (error) {
     setConnectionIndicator('error');
     setOrbStatus('Connection failed');
@@ -228,7 +229,22 @@ async function startVoiceSession() {
   }
 }
 
+function scheduleReconnect() {
+  if (manualStop || !mic.active || reconnectTimer || reconnectAttempts >= 5) return;
+  reconnectAttempts += 1;
+  reconnectTimer = setTimeout(() => {
+    reconnectTimer = null;
+    if (!manualStop) startVoiceSession();
+  }, 2000 * reconnectAttempts);
+}
+
 function stopVoiceSession() {
+  manualStop = true;
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  }
+  reconnectAttempts = 0;
   live.disconnect();
   if (standardClient) standardClient.stop();
   mic.stop();
@@ -309,9 +325,11 @@ function createLiveClient() {
       if (status === 'disconnected' || status === 'error') {
         if (mainOrb) mainOrb.setState('idle');
         setOrbStatus(status === 'error' ? 'Connection error' : 'Disconnected');
+        scheduleReconnect();
       }
     },
     onReady: () => {
+      reconnectAttempts = 0;
       setConnectionIndicator('connected');
       mainOrb && mainOrb.setState('listening');
       setOrbStatus('Listening');
@@ -445,7 +463,10 @@ async function init() {
         preferences.autoListen = enabled;
         await store.setPreference('autoListen', enabled);
       },
-      onReconnect: () => startVoiceSession(),
+      onReconnect: () => {
+        reconnectAttempts = 0;
+        startVoiceSession();
+      },
       onClearHistory: async () => {
         await store.clearMessages();
         conversation.innerHTML = '';

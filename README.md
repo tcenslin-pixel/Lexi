@@ -33,6 +33,12 @@ it is never written into the app code and never touches another server.
 If you prefer a backend (short-lived tokens, key held only on the server), use the local or Render
 setup below instead — leave the direct key empty and the app uses the server automatically.
 
+**Gemini Live security:** the Gemini Live connection type always uses the backend. Your API key
+stays in the server's `.env`; the browser only receives short-lived ephemeral tokens
+(`access_token`) minted by the backend through Google's `/v1beta/auth_tokens` endpoint. Static
+hosting (GitHub Pages / CDN links) therefore only works for the other connection types, not for
+Gemini Live.
+
 ### OpenRouter free models mode
 
 1. Create a free API key at [openrouter.ai/keys](https://openrouter.ai/keys) (free models need no
@@ -91,12 +97,13 @@ Edit `.env`:
 
 ```
 GEMINI_API_KEY=your_actual_key_here
-GEMINI_LIVE_MODEL=gemini-2.5-flash-native-audio-preview
+GEMINI_LIVE_MODEL=gemini-4-live
 ```
 
-Set `GEMINI_LIVE_MODEL` to a Live-capable model available on your account (for example
-`gemini-2.5-flash-native-audio-preview` or `gemini-2.0-flash-live-001`). The app cannot verify
-which models your account offers — if you get a model error, try another Live model name.
+`gemini-4-live` is the default. According to Google's documentation it is Stable/GA, released on
+`v1beta`, supports the `BidiGenerateContent` WebSocket API, and is available on both Free and Paid
+tiers. The app cannot verify your account's actual access — if Google rejects the connection, the
+exact error is shown in the app. The app never triggers billing or a paid plan.
 
 Optional settings:
 
@@ -172,6 +179,9 @@ public/config/lexi-personality.json  LEXI personality (edit me)
 - This is a personal, single-user app: no accounts, logins, or user management by design.
 - Conversation data stays in your browser. The only third party contacted is Google's Gemini Live
   API, which receives audio to generate responses.
+- Gemini Live API keys are never stored in the browser or frontend code. The backend mints
+  short-lived ephemeral tokens via Google's `/v1beta/auth_tokens` endpoint, and the browser
+  connects with those tokens only.
 - If the connection fails, Settings shows the status and a **Reconnect** button. Missing API key
   configuration is reported there and in the chat as a system message — responses are never
   simulated.
