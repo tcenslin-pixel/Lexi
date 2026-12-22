@@ -6,8 +6,8 @@
   --violet: #7c3aed;
   --blue: #6366f1;
   --blue-bright: #818cf8;
-  --text: #ede9fe;
-  --text-dim: #a79fc4;
+  --text: #d5d4e5;
+  --text-dim: #5e5d90;
   --glass: rgba(148, 118, 255, 0.05);
   --glass-border: rgba(168, 132, 255, 0.16);
 }
@@ -224,16 +224,7 @@ body {
 }
 
 #conversation {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 8px 16px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(168, 85, 247, 0.3) transparent;
-  z-index: 2;
+  display: none;
 }
 
 .bubble {
@@ -291,14 +282,25 @@ body {
 }
 
 #orb-stage {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 4px;
-  padding: 6px 0 10px;
-  margin-top: 16vh;
-  flex-shrink: 0;
+  padding: 0 16px;
   z-index: 2;
+}
+
+#caption {
+  color: #d5d4e5;
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: center;
+  max-width: 80%;
+  margin-top: 16px;
+  min-height: 1.2em;
 }
 
 #orb {
@@ -307,6 +309,7 @@ body {
 }
 
 #orb-status {
+  display: none;
   font-size: 12px;
   letter-spacing: 0.3em;
   text-indent: 0.3em;
@@ -627,12 +630,12 @@ body {
   pointer-events: none;
 }
 
-#orb-img[data-state='idle'] { animation: orb-breathe 4s ease-in-out infinite; }
-#orb-img[data-state='listening'] { animation: orb-listen 2.2s ease-in-out infinite; }
-#orb-img[data-state='thinking'] { animation: orb-think 1.1s ease-in-out infinite; }
-#orb-img[data-state='speaking'] { animation: orb-speak 0.7s ease-in-out infinite; }
-#orb-img[data-state='interrupted'] { animation: orb-listen 0.9s ease-in-out infinite; }
-#orb-img.pulse { animation: orb-pulse 0.45s ease; }
+#orb-img[data-state='speaking'] { animation: orb-talk 1.4s ease-in-out infinite; }
+
+@keyframes orb-talk {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 14px rgba(113, 130, 193, 0.35)); }
+  50% { transform: scale(1.12); filter: drop-shadow(0 0 34px rgba(113, 130, 193, 0.9)); }
+}
 
 @keyframes orb-breathe {
   0%, 100% { transform: scale(1); filter: drop-shadow(0 0 16px rgba(168, 85, 247, 0.4)); }

@@ -13,6 +13,7 @@ const splash = document.getElementById('splash');
 const mainScreen = document.getElementById('main');
 const conversation = document.getElementById('conversation');
 const orbStatus = document.getElementById('orb-status');
+const caption = document.getElementById('caption');
 const micIndicator = document.getElementById('mic-indicator');
 const connectionIndicator = document.getElementById('connection-indicator');
 const callBtn = document.getElementById('call-btn');
@@ -83,6 +84,7 @@ function scrollConversation() {
 }
 
 async function addBubble(role, text, save = true) {
+  caption.textContent = text;
   const bubble = document.createElement('div');
   bubble.className = `bubble bubble-${role}`;
   bubble.textContent = text;
@@ -95,6 +97,7 @@ async function addBubble(role, text, save = true) {
 }
 
 async function addSystemBubble(text) {
+  caption.textContent = text;
   const bubble = document.createElement('div');
   bubble.className = 'bubble bubble-system';
   bubble.textContent = text;
@@ -116,6 +119,7 @@ function handleLexiText(text, isTranscription) {
   if (!currentLexiBubble) startLexiBubble();
   currentLexiText += text;
   currentLexiBubble.textContent = currentLexiText;
+  caption.textContent = currentLexiText;
   scrollConversation();
   mainOrb && mainOrb.setState('speaking');
   setOrbStatus('Speaking');

@@ -11,11 +11,7 @@ export class OrbImage {
     }
   }
 
-  pulse() {
-    this.img.classList.remove('pulse');
-    void this.img.offsetWidth;
-    this.img.classList.add('pulse');
-  }
+  pulse() {}
 }
 
 export function initParticles(canvas) {
