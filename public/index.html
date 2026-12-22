@@ -44,7 +44,12 @@
     </header>
 
     <div id="orb-stage">
-      <img id="orb-img" src="img/orb.png" alt="LEXI orb" data-state="idle" />
+      <div id="orb-visual">
+        <img id="orb-img" src="img/orb.png" alt="LEXI orb" data-state="idle" />
+        <img class="orb-flow orb-flow-blue" src="img/orb.png" alt="" aria-hidden="true" />
+        <img class="orb-flow orb-flow-purple" src="img/orb.png" alt="" aria-hidden="true" />
+        <img class="orb-flow orb-flow-core" src="img/orb.png" alt="" aria-hidden="true" />
+      </div>
       <div id="orb-status">Waking up…</div>
       <div id="caption"></div>
     </div>
