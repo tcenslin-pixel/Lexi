@@ -354,6 +354,7 @@ async function loadPreferences() {
 
 async function enterMainScreen() {
   splash.classList.add('hidden');
+  document.body.classList.add('main-active');
   mainScreen.classList.remove('hidden');
   mainOrb = new OrbImage(document.getElementById('orb-img'));
   mainOrb.setState('idle');
