@@ -7,6 +7,7 @@ function providerDefaultModel(provider) {
   if (provider === 'gemini-standard') return 'gemini-2.0-flash';
   if (provider === 'grok') return 'grok-3-mini';
   if (provider === 'groq') return 'llama-3.3-70b-versatile';
+  if (provider === 'openrouter') return 'meta-llama/llama-3.3-70b-instruct:free';
   return 'gemini-2.5-flash-native-audio-preview';
 }
 

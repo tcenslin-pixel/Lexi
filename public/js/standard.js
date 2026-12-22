@@ -2,11 +2,13 @@ const PROVIDER_DEFAULTS = {
   'gemini-standard': 'gemini-2.0-flash',
   grok: 'grok-3-mini',
   groq: 'llama-3.3-70b-versatile',
+  openrouter: 'meta-llama/llama-3.3-70b-instruct:free',
 };
 
 const OPENAI_PROVIDERS = {
   grok: 'https://api.x.ai/v1/chat/completions',
   groq: 'https://api.groq.com/openai/v1/chat/completions',
+  openrouter: 'https://openrouter.ai/api/v1/chat/completions',
 };
 
 export class StandardVoiceClient {
@@ -30,7 +32,7 @@ export class StandardVoiceClient {
     this.stop();
     this.apiKey = apiKey;
     this.provider = provider || 'grok';
-    this.model = model || PROVIDER_DEFAULTS[this.provider] || 'llama-3.3-70b-versatile';
+    this.model = model || PROVIDER_DEFAULTS[this.provider] || 'meta-llama/llama-3.3-70b-instruct:free';
     if (volume !== undefined) this.volume = volume;
     const response = await fetch('config/lexi-personality.json');
     this.personality = await response.json();
@@ -166,12 +168,16 @@ export class StandardVoiceClient {
       ...this.history.map((entry) => ({ role: entry.role, content: entry.text })),
       { role: 'user', content: text },
     ];
+    const headers = {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${this.apiKey}`,
+    };
+    if (this.provider === 'openrouter') {
+      headers['X-Title'] = 'LEXI-AI';
+    }
     const response = await fetch(OPENAI_PROVIDERS[this.provider], {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${this.apiKey}`,
-      },
+      headers,
       body: JSON.stringify({ model: this.model, messages }),
     });
     const data = await response.json().catch(() => ({}));

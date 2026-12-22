@@ -33,6 +33,16 @@ it is never written into the app code and never touches another server.
 If you prefer a backend (short-lived tokens, key held only on the server), use the local or Render
 setup below instead — leave the direct key empty and the app uses the server automatically.
 
+### OpenRouter free models mode
+
+1. Create a free API key at [openrouter.ai/keys](https://openrouter.ai/keys) (free models need no
+   credit card).
+2. In the app: **Settings → Connection type → OpenRouter**, paste the key → **Save key & connect**.
+3. Default model is `meta-llama/llama-3.3-70b-instruct:free`. Browse
+   [openrouter.ai/models](https://openrouter.ai/models) for other free models (names ending in
+   `:free`) and paste one into the Model field.
+4. Voice uses your phone's built-in speech recognition and synthesis (free — use Chrome).
+
 ### Groq Cloud free API mode
 
 1. Create a free API key at [console.groq.com](https://console.groq.com) (free tier, no credit

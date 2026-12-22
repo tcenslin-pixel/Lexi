@@ -180,6 +180,7 @@ function effectiveModel() {
   if (preferences.directProvider === 'gemini-standard') return 'gemini-2.0-flash';
   if (preferences.directProvider === 'grok') return 'grok-3-mini';
   if (preferences.directProvider === 'groq') return 'llama-3.3-70b-versatile';
+  if (preferences.directProvider === 'openrouter') return 'meta-llama/llama-3.3-70b-instruct:free';
   return 'gemini-2.5-flash-native-audio-preview';
 }
 
