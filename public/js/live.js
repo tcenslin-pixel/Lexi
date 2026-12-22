@@ -33,7 +33,7 @@ export class LiveClient {
         throw new Error(session.error || 'Could not create a voice session.');
       }
     }
-    this.model = (session.model || DEFAULT_MODEL).replace(/^models\//, '').trim();
+    this.model = (session.model || DEFAULT_MODEL).trim().replace(/^models\//, '');
     this.modalities = session.responseModalities || ['AUDIO', 'TEXT'];
     const socket = new WebSocket(`${session.websocketUrl}?${authParam}=${encodeURIComponent(session.token)}`);
     this.ws = socket;
