@@ -87,7 +87,8 @@ public/config/lexi-personality.json  LEXI personality (edit me)
 ## Notes
 
 - This is a personal, single-user app: no accounts, logins, or user management by design.
-- Conversation data and attachments stay in your browser. The only third parties contacted are
+- The chat starts empty each time the app opens (previous messages are cleared). Conversation data
+  and attachments stay in your browser. The only third parties contacted are
   Google's Gemini Live API and Fish Audio, which receive audio to generate responses.
 - If a connection fails, the exact error is shown in the chat — responses are never simulated.
 - Microphone and live audio behavior can only be fully verified on a real device with your keys.

@@ -1,4 +1,4 @@
-import { Orb, initParticles } from './orb.js';
+import { OrbImage, initParticles } from './orb.js';
 import { MicCapture, AudioPlayer } from './audio.js';
 import { LiveClient } from './live.js';
 import { FishClient } from './fish.js';
@@ -21,7 +21,6 @@ const attachBtn = document.getElementById('attach-btn');
 const fileInput = document.getElementById('file-input');
 const attachmentsContainer = document.getElementById('attachments');
 
-const splashOrb = new Orb(document.getElementById('splash-orb'));
 initParticles(document.getElementById('particles'));
 let mainOrb = null;
 
@@ -353,21 +352,10 @@ async function loadPreferences() {
   player.setVolume(preferences.volume);
 }
 
-async function restoreHistory() {
-  const messages = await store.getMessages();
-  for (const message of messages) {
-    const bubble = document.createElement('div');
-    bubble.className = `bubble bubble-${message.role === 'user' ? 'user' : 'lexi'}`;
-    bubble.textContent = message.text;
-    conversation.appendChild(bubble);
-  }
-  scrollConversation();
-}
-
 async function enterMainScreen() {
   splash.classList.add('hidden');
   mainScreen.classList.remove('hidden');
-  mainOrb = new Orb(document.getElementById('orb'));
+  mainOrb = new OrbImage(document.getElementById('orb-img'));
   mainOrb.setState('idle');
   setOrbStatus('Tap to call');
 }
@@ -447,7 +435,7 @@ window.addEventListener('pointerdown', () => {
 async function init() {
   createLiveClient();
   await loadPreferences();
-  await restoreHistory();
+  await store.clearMessages();
 
   settings = initSettings({
     preferences,
