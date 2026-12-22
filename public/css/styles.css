@@ -620,8 +620,9 @@ body {
 }
 
 #orb-img {
-  width: 200px;
+  width: 170px;
   height: auto;
+  border-radius: 50%;
   mix-blend-mode: screen;
   pointer-events: none;
 }
@@ -662,6 +663,7 @@ body {
 #splash-orb-img {
   width: 240px;
   height: auto;
+  border-radius: 50%;
   mix-blend-mode: screen;
   animation: orb-breathe 4s ease-in-out infinite;
 }
