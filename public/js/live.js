@@ -5,7 +5,7 @@ export class LiveClient {
     this.handlers = handlers;
     this.ws = null;
     this.model = '';
-    this.modalities = ['AUDIO', 'TEXT'];
+    this.modalities = ['AUDIO'];
     this.voice = 'Kore';
     this.connected = false;
   }
