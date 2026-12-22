@@ -21,7 +21,7 @@ export class LiveClient {
       session = {
         token: direct.apiKey,
         model: direct.model || DEFAULT_MODEL,
-        responseModalities: ['AUDIO', 'TEXT'],
+        responseModalities: ['AUDIO'],
         websocketUrl:
           'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent',
       };
@@ -34,7 +34,7 @@ export class LiveClient {
       }
     }
     this.model = (session.model || DEFAULT_MODEL).trim().replace(/^models\//, '');
-    this.modalities = session.responseModalities || ['AUDIO', 'TEXT'];
+    this.modalities = session.responseModalities || ['AUDIO'];
     const socket = new WebSocket(`${session.websocketUrl}?${authParam}=${encodeURIComponent(session.token)}`);
     this.ws = socket;
 

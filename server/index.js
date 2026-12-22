@@ -21,7 +21,7 @@ if (existsSync(envPath)) {
 const PORT = Number(process.env.PORT || 3000);
 const API_KEY = process.env.GEMINI_API_KEY || '';
 const MODEL = process.env.GEMINI_LIVE_MODEL || 'gemini-4-live';
-const RESPONSE_MODALITIES = (process.env.GEMINI_RESPONSE_MODALITIES || 'AUDIO,TEXT')
+const RESPONSE_MODALITIES = (process.env.GEMINI_RESPONSE_MODALITIES || 'AUDIO')
   .split(',')
   .map((value) => value.trim())
   .filter(Boolean);

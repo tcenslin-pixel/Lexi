@@ -48,7 +48,7 @@ Open **http://localhost:3000**.
 |---|---|---|
 | `GEMINI_API_KEY` | required | Your Gemini API key — server-side only, never sent to browsers |
 | `GEMINI_LIVE_MODEL` | `gemini-4-live` | Live model used for sessions |
-| `GEMINI_RESPONSE_MODALITIES` | `AUDIO,TEXT` | Use `AUDIO` only if your model rejects text output |
+| `GEMINI_RESPONSE_MODALITIES` | `AUDIO` | `gemini-4-live` accepts audio output only; chat bubbles use the audio transcriptions |
 | `GEMINI_VOICE` | `Kore` | Default voice (changeable in Settings) |
 | `PORT` | `3000` | Server port |
 
