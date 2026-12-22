@@ -32,7 +32,7 @@ const mic = new MicCapture({
   onActivity: handleMicActivity,
 });
 
-const preferences = { voice: 'Kore', volume: 0.9, autoListen: true };
+const preferences = { voice: 'Kore', volume: 0.9, autoListen: true, directKey: '', directModel: '' };
 
 let live = null;
 let settings = null;
@@ -196,7 +196,11 @@ async function startVoiceSession() {
   }
   try {
     live.setVoice(preferences.voice);
-    await live.connect();
+    await live.connect(
+      preferences.directKey
+        ? { apiKey: preferences.directKey, model: preferences.directModel }
+        : null
+    );
   } catch (error) {
     setConnectionIndicator('error');
     setOrbStatus('Connection failed');
@@ -269,6 +273,8 @@ async function loadPreferences() {
   preferences.voice = (await store.getPreference('voice', 'Kore')) || 'Kore';
   preferences.volume = (await store.getPreference('volume', 0.9)) ?? 0.9;
   preferences.autoListen = (await store.getPreference('autoListen', true)) !== false;
+  preferences.directKey = (await store.getPreference('directKey', '')) || '';
+  preferences.directModel = (await store.getPreference('directModel', '')) || '';
   player.setVolume(preferences.volume);
 }
 
@@ -345,9 +351,6 @@ window.addEventListener('pointerdown', () => {
 async function init() {
   createLiveClient();
   await loadPreferences();
-  await store.removePreference('directKey');
-  await store.removePreference('directModel');
-  await store.removePreference('directProvider');
   await restoreHistory();
 
   settings = initSettings({
@@ -372,6 +375,21 @@ async function init() {
         reconnectAttempts = 0;
         startVoiceSession();
       },
+      onSaveDirect: async ({ apiKey, model }) => {
+        preferences.directKey = apiKey;
+        preferences.directModel = model;
+        await store.setPreference('directKey', apiKey);
+        await store.setPreference('directModel', model);
+        settings.setModel(model || 'gemini-4-live');
+        settings.close();
+        startVoiceSession();
+      },
+      onRemoveDirect: async () => {
+        preferences.directKey = '';
+        preferences.directModel = '';
+        await store.removePreference('directKey');
+        await store.removePreference('directModel');
+      },
       onClearHistory: async () => {
         await store.clearMessages();
         conversation.innerHTML = '';
@@ -384,15 +402,19 @@ async function init() {
     },
   });
 
-  try {
-    const configResponse = await fetch('api/config');
-    const config = await configResponse.json();
-    settings.setModel(config.model);
-    if (!config.configured) {
-      settings.setConnectionStatus('API key missing');
+  if (preferences.directKey) {
+    settings.setModel(preferences.directModel || 'gemini-4-live');
+  } else {
+    try {
+      const configResponse = await fetch('api/config');
+      const config = await configResponse.json();
+      settings.setModel(config.model);
+      if (!config.configured) {
+        settings.setConnectionStatus('API key missing');
+      }
+    } catch {
+      settings.setModel('Unavailable');
     }
-  } catch {
-    settings.setModel('Unavailable');
   }
 
   setTimeout(() => {

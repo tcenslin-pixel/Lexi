@@ -11,6 +11,8 @@ export function initSettings({ preferences, callbacks }) {
   const connectionStatus = document.getElementById('settings-connection-status');
   const modelLabel = document.getElementById('settings-model');
   const settingsScreen = document.getElementById('settings');
+  const directKeyInput = document.getElementById('direct-key-input');
+  const directModelInput = document.getElementById('direct-model-input');
 
   for (const voice of VOICES) {
     const option = document.createElement('option');
@@ -22,6 +24,19 @@ export function initSettings({ preferences, callbacks }) {
   voiceSelect.value = preferences.voice;
   volumeSlider.value = Math.round(preferences.volume * 100);
   autolistenToggle.checked = preferences.autoListen;
+  directKeyInput.value = preferences.directKey || '';
+  directModelInput.value = preferences.directModel || '';
+
+  document.getElementById('save-direct-btn').addEventListener('click', () => {
+    const apiKey = directKeyInput.value.trim();
+    if (!apiKey) return;
+    callbacks.onSaveDirect({ apiKey, model: directModelInput.value.trim() });
+  });
+  document.getElementById('remove-direct-btn').addEventListener('click', () => {
+    directKeyInput.value = '';
+    directModelInput.value = '';
+    callbacks.onRemoveDirect();
+  });
 
   voiceSelect.addEventListener('change', () => {
     callbacks.onVoiceChange(voiceSelect.value);

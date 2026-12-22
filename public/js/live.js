@@ -10,19 +10,32 @@ export class LiveClient {
     this.connected = false;
   }
 
-  async connect() {
+  async connect(direct) {
     this.disconnect();
     this.handlers.onStatus('connecting');
     const personalityResponse = await fetch('config/lexi-personality.json');
     const personality = await personalityResponse.json();
-    const sessionResponse = await fetch('api/session', { method: 'POST' });
-    const session = await sessionResponse.json();
-    if (!sessionResponse.ok || session.error) {
-      throw new Error(session.error || 'Could not create a voice session.');
+    let session;
+    let authParam = 'access_token';
+    if (direct && direct.apiKey) {
+      session = {
+        token: direct.apiKey,
+        model: direct.model || DEFAULT_MODEL,
+        responseModalities: ['AUDIO', 'TEXT'],
+        websocketUrl:
+          'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent',
+      };
+      authParam = 'key';
+    } else {
+      const sessionResponse = await fetch('api/session', { method: 'POST' });
+      session = await sessionResponse.json();
+      if (!sessionResponse.ok || session.error) {
+        throw new Error(session.error || 'Could not create a voice session.');
+      }
     }
     this.model = session.model || DEFAULT_MODEL;
     this.modalities = session.responseModalities || ['AUDIO', 'TEXT'];
-    const socket = new WebSocket(`${session.websocketUrl}?access_token=${encodeURIComponent(session.token)}`);
+    const socket = new WebSocket(`${session.websocketUrl}?${authParam}=${encodeURIComponent(session.token)}`);
     this.ws = socket;
 
     socket.onopen = () => {

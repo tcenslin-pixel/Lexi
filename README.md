@@ -20,6 +20,8 @@ speech-to-speech conversation powered by the Google Gemini Live API (`gemini-4-l
   reconnect, history management.
 - **Secure API handling** — your Gemini API key exists only on the server. The browser never sees
   it: the backend mints short-lived ephemeral tokens and the browser connects with those tokens.
+- **Direct connection option** — prefer no server? Enter your API key once in Settings and it is
+  stored only in your browser on your device, connecting directly to Google.
 - **Installable on Android** — serves as a PWA; works on mobile browsers and desktop.
 
 ## Requirements
@@ -50,7 +52,19 @@ Open **http://localhost:3000**.
 | `GEMINI_VOICE` | `Kore` | Default voice (changeable in Settings) |
 | `PORT` | `3000` | Server port |
 
-## How security works
+## Direct connection (no server)
+
+The fastest way to use LEXI-AI — no backend needed:
+
+1. Open the app's static address (GitHub Pages or a CDN link serves the `public` folder).
+2. Open **Settings → Direct connection**, paste your Gemini API key → **Save key & connect**.
+3. Allow the microphone when asked.
+
+In this mode your key is stored in your browser's local storage on your device only and is sent
+directly from your browser to Google. To switch back to the secure server mode, use
+**Remove saved key** and run the backend as described below.
+
+## How security works (server mode)
 
 1. The backend keeps `GEMINI_API_KEY` in `.env` (or environment variables / hosting dashboard).
 2. When the app connects, the backend calls Google's `/v1beta/auth_tokens` endpoint with your key
@@ -63,8 +77,9 @@ No API keys are stored in frontend code, browser storage, or client-side logs.
 
 ## Using it on your phone
 
-The app **requires the backend** — it cannot run as a static page. Microphone access also requires
-a **secure context**: `localhost` or HTTPS.
+In **server mode** the app requires the backend — it cannot run as a static page. In **direct
+connection mode** it works as a static page. Either way, microphone access requires a **secure
+context**: `localhost` or HTTPS.
 
 - On the same computer: open `http://localhost:3000` — microphone works.
 - On your Android phone: serve the app over HTTPS (for example, deploy the backend to a Node
