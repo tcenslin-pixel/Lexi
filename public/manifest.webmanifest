@@ -1,0 +1,17 @@
+{
+  "name": "LEXI-AI",
+  "short_name": "LEXI-AI",
+  "description": "Your personal AI voice companion",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07030f",
+  "theme_color": "#07030f",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

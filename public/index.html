@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07030f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LEXI-AI" />
+  <title>LEXI-AI</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <canvas id="particles" aria-hidden="true"></canvas>
+
+  <div id="waves" aria-hidden="true">
+    <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
+      <path class="wave wave-back" d="M0,60 C150,100 350,20 600,60 C850,100 1050,20 1200,60 L1200,120 L0,120 Z" />
+      <path class="wave wave-front" d="M0,70 C200,30 400,110 600,70 C800,30 1000,110 1200,70 L1200,120 L0,120 Z" />
+    </svg>
+  </div>
+
+  <section id="splash" class="screen">
+    <div class="splash-center">
+      <div class="orb-wrap">
+        <div class="energy-ring"></div>
+        <div class="energy-ring ring-delayed"></div>
+        <canvas id="splash-orb" width="220" height="220"></canvas>
+      </div>
+      <h1 class="logo">LEXI<span class="logo-accent">-AI</span></h1>
+      <p class="tagline">AI ASSISTANT</p>
+    </div>
+  </section>
+
+  <section id="main" class="screen hidden">
+    <header id="topbar">
+      <div class="brand">LEXI<span class="logo-accent">-AI</span></div>
+      <button id="settings-btn" class="icon-btn" aria-label="Open settings">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <div id="conversation" aria-live="polite"></div>
+
+    <div id="orb-stage">
+      <canvas id="orb" width="200" height="200"></canvas>
+      <div id="orb-status">Waking up…</div>
+    </div>
+
+    <footer id="inputbar">
+      <div id="status-indicators">
+        <span id="mic-indicator" class="indicator" title="Microphone">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+            <path d="M5 10a7 7 0 0 0 14 0"></path>
+            <line x1="12" y1="19" x2="12" y2="22"></line>
+          </svg>
+        </span>
+        <span id="connection-indicator" class="indicator" title="Connection">
+          <span class="dot"></span>
+        </span>
+      </div>
+      <button id="mic-permission-btn" class="hidden">Enable microphone</button>
+      <form id="text-form">
+        <input id="text-input" type="text" placeholder="Message LEXI-AI…" autocomplete="off" />
+        <button type="submit" class="icon-btn" aria-label="Send">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </form>
+    </footer>
+  </section>
+
+  <section id="settings" class="screen hidden">
+    <header id="settings-header">
+      <h2>Settings</h2>
+      <button id="settings-close" class="icon-btn" aria-label="Close settings">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </header>
+    <div id="settings-body">
+      <div class="setting-row">
+        <label for="voice-select">Voice</label>
+        <select id="voice-select"></select>
+      </div>
+      <div class="setting-row">
+        <label for="volume-slider">Volume</label>
+        <input id="volume-slider" type="range" min="0" max="100" value="90" />
+      </div>
+      <div class="setting-row">
+        <label for="autolisten-toggle">Automatic listening on open</label>
+        <label class="toggle">
+          <input id="autolisten-toggle" type="checkbox" checked />
+          <span class="toggle-track"></span>
+        </label>
+      </div>
+      <div class="setting-row">
+        <span>Microphone</span>
+        <span id="settings-mic-status" class="setting-value">Unknown</span>
+      </div>
+      <div class="setting-row">
+        <span>Connection</span>
+        <span id="settings-connection-status" class="setting-value">Disconnected</span>
+      </div>
+      <div class="setting-row">
+        <span>Model</span>
+        <span id="settings-model" class="setting-value">—</span>
+      </div>
+      <button id="reconnect-btn" class="wide-btn">Reconnect voice session</button>
+      <button id="clear-history-btn" class="wide-btn danger">Clear conversation history</button>
+      <button id="reset-memory-btn" class="wide-btn danger">Reset assistant memory</button>
+      <p class="settings-note">Conversation history and preferences are stored privately on this device only.</p>
+    </div>
+  </section>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
