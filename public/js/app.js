@@ -2,6 +2,7 @@ import { OrbImage, initParticles } from './orb.js';
 import { MicCapture, AudioPlayer } from './audio.js';
 import { LiveClient } from './live.js';
 import { FishClient } from './fish.js';
+import { playStartupChime, stopStartupChime } from './sound.js';
 import * as store from './storage.js';
 import { initSettings } from './settings.js';
 
@@ -353,6 +354,7 @@ async function loadPreferences() {
 }
 
 async function enterMainScreen() {
+  stopStartupChime();
   splash.classList.add('hidden');
   document.body.classList.add('main-active');
   mainScreen.classList.remove('hidden');
@@ -458,6 +460,7 @@ async function init() {
     },
   });
 
+  playStartupChime();
   setTimeout(() => {
     splash.classList.add('leaving');
     setTimeout(enterMainScreen, 720);
