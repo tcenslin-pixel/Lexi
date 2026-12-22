@@ -17,6 +17,7 @@ const caption = document.getElementById('caption');
 const micIndicator = document.getElementById('mic-indicator');
 const connectionIndicator = document.getElementById('connection-indicator');
 const callBtn = document.getElementById('call-btn');
+const sendBtn = document.getElementById('send-btn');
 const textForm = document.getElementById('text-form');
 const textInput = document.getElementById('text-input');
 const attachBtn = document.getElementById('attach-btn');
@@ -78,6 +79,12 @@ function setCallActive(active) {
   callBtn.classList.toggle('active', active);
   callBtn.setAttribute('aria-label', active ? 'End call' : 'Start call');
 }
+
+function updateSendButton() {
+  sendBtn.hidden = textInput.value.trim().length === 0;
+}
+
+textInput.addEventListener('input', updateSendButton);
 
 function scrollConversation() {
   conversation.scrollTop = conversation.scrollHeight;
@@ -380,6 +387,7 @@ textForm.addEventListener('submit', async (event) => {
   const text = textInput.value.trim();
   if (!text) return;
   textInput.value = '';
+  updateSendButton();
   if (preferences.connectionType === 'fish' && fishClient && fishClient.connected) {
     fishClient.sendText(text);
   } else if (live && live.connected) {
