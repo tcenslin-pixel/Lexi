@@ -51,6 +51,11 @@
     <div id="orb-stage">
       <canvas id="orb" width="200" height="200"></canvas>
       <div id="orb-status">Waking up…</div>
+      <button id="call-btn" class="call-btn" aria-label="Start call">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+        </svg>
+      </button>
     </div>
 
     <footer id="inputbar">
@@ -66,8 +71,15 @@
           <span class="dot"></span>
         </span>
       </div>
-      <button id="mic-permission-btn" class="hidden">Enable microphone</button>
+      <div id="attachments"></div>
       <form id="text-form">
+        <button type="button" id="attach-btn" class="icon-btn" aria-label="Attach file">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+        <input id="file-input" type="file" accept="image/*,video/*,.pdf,.doc,.docx,.txt" multiple hidden />
         <input id="text-input" type="text" placeholder="Message LEXI-AI…" autocomplete="off" />
         <button type="submit" class="icon-btn" aria-label="Send">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -90,52 +102,15 @@
       </button>
     </header>
     <div id="settings-body">
-      <div class="setting-row">
-        <label for="connection-type">Connection type</label>
-        <select id="connection-type">
-          <option value="gemini">Gemini Live</option>
-          <option value="fish">Fish AI voice agent</option>
-        </select>
-      </div>
       <div class="setting-row column">
-        <label for="direct-key-input">Direct connection (no server needed)</label>
-        <input id="direct-key-input" type="password" placeholder="Paste your Gemini API key" autocomplete="off" />
-        <input id="direct-model-input" type="text" placeholder="Model: gemini-4-live" autocomplete="off" />
-        <button id="save-direct-btn" class="wide-btn">Save key &amp; connect</button>
-        <button id="remove-direct-btn" class="wide-btn danger">Remove saved key</button>
-        <p class="settings-note">Your key is stored only in this browser on this device and sent directly to Google. Leave both fields empty to use the secure server connection instead (key kept in the server's .env).</p>
-      </div>
-      <div class="setting-row">
-        <label for="voice-select">Voice</label>
+        <label for="voice-select">Gemini voice</label>
         <select id="voice-select"></select>
       </div>
-      <div class="setting-row">
-        <label for="volume-slider">Volume</label>
-        <input id="volume-slider" type="range" min="0" max="100" value="90" />
+      <div class="setting-row column">
+        <label for="fish-voice-id">Fish voice ID</label>
+        <input id="fish-voice-id" type="text" placeholder="Paste a voice ID from your Fish console" autocomplete="off" />
+        <p class="settings-note">Paste a voice ID from your Fish console Voice Library. Leave empty to use the agent's default voice.</p>
       </div>
-      <div class="setting-row">
-        <label for="autolisten-toggle">Automatic listening on open</label>
-        <label class="toggle">
-          <input id="autolisten-toggle" type="checkbox" checked />
-          <span class="toggle-track"></span>
-        </label>
-      </div>
-      <div class="setting-row">
-        <span>Microphone</span>
-        <span id="settings-mic-status" class="setting-value">Unknown</span>
-      </div>
-      <div class="setting-row">
-        <span>Connection</span>
-        <span id="settings-connection-status" class="setting-value">Disconnected</span>
-      </div>
-      <div class="setting-row">
-        <span>Model</span>
-        <span id="settings-model" class="setting-value">—</span>
-      </div>
-      <button id="reconnect-btn" class="wide-btn">Reconnect voice session</button>
-      <button id="clear-history-btn" class="wide-btn danger">Clear conversation history</button>
-      <button id="reset-memory-btn" class="wide-btn danger">Reset assistant memory</button>
-      <p class="settings-note">Conversation history and preferences are stored privately on this device only.</p>
     </div>
   </section>
 

@@ -26,10 +26,12 @@ export class FishClient {
     return this.active && Boolean(this.session);
   }
 
-  async connect() {
+  async connect(voiceId) {
     this.handlers.onStatus('connecting');
     const { AgentSession } = await import(SDK_URL);
-    this.session = await AgentSession.start({ agentId: FISH_AGENT_ID });
+    const options = { agentId: FISH_AGENT_ID };
+    if (voiceId) options.overrides = { voice_id: voiceId };
+    this.session = await AgentSession.start(options);
     this.active = true;
     this.session.on('modeChange', (mode) => this.handlers.onMode(mode));
     this.session.on('message', ({ role, text }) => this.handlers.onMessage(role, text));

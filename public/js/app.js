@@ -14,9 +14,12 @@ const conversation = document.getElementById('conversation');
 const orbStatus = document.getElementById('orb-status');
 const micIndicator = document.getElementById('mic-indicator');
 const connectionIndicator = document.getElementById('connection-indicator');
-const micPermissionBtn = document.getElementById('mic-permission-btn');
+const callBtn = document.getElementById('call-btn');
 const textForm = document.getElementById('text-form');
 const textInput = document.getElementById('text-input');
+const attachBtn = document.getElementById('attach-btn');
+const fileInput = document.getElementById('file-input');
+const attachmentsContainer = document.getElementById('attachments');
 
 const splashOrb = new Orb(document.getElementById('splash-orb'));
 initParticles(document.getElementById('particles'));
@@ -36,15 +39,16 @@ const mic = new MicCapture({
 const preferences = {
   voice: 'Kore',
   volume: 0.9,
-  autoListen: true,
   directKey: '',
   directModel: '',
-  connectionType: 'gemini',
+  connectionType: 'fish',
+  fishVoiceId: '',
 };
 
 let live = null;
 let fishClient = null;
 let settings = null;
+let callActive = false;
 let manualStop = false;
 let reconnectTimer = null;
 let reconnectAttempts = 0;
@@ -55,6 +59,7 @@ let sentAudioThisTurn = false;
 let receivedTextPartThisTurn = false;
 let currentLexiBubble = null;
 let currentLexiText = '';
+const attachments = [];
 
 function setOrbStatus(text) {
   orbStatus.textContent = text;
@@ -65,15 +70,12 @@ function setConnectionIndicator(status) {
   if (status === 'connected') connectionIndicator.classList.add('connected');
   else if (status === 'connecting') connectionIndicator.classList.add('connecting');
   else if (status === 'error' || status === 'disconnected') connectionIndicator.classList.add('error');
-  if (settings) {
-    const labels = {
-      connected: 'Connected',
-      connecting: 'Connecting…',
-      disconnected: 'Disconnected',
-      error: 'Connection error',
-    };
-    settings.setConnectionStatus(labels[status] || status);
-  }
+}
+
+function setCallActive(active) {
+  callActive = active;
+  callBtn.classList.toggle('active', active);
+  callBtn.setAttribute('aria-label', active ? 'End call' : 'Start call');
 }
 
 function scrollConversation() {
@@ -87,8 +89,7 @@ async function addBubble(role, text, save = true) {
   conversation.appendChild(bubble);
   scrollConversation();
   if (save) {
-    const saved = await store.addMessage(role === 'user' ? 'user' : 'lexi', text);
-    return saved;
+    return store.addMessage(role === 'user' ? 'user' : 'lexi', text);
   }
   return null;
 }
@@ -179,7 +180,6 @@ function handleMicActivity(rms) {
 }
 
 async function startVoiceSession() {
-  micPermissionBtn.classList.add('hidden');
   if (preferences.connectionType === 'fish') {
     return startFishSession();
   }
@@ -187,18 +187,17 @@ async function startVoiceSession() {
   player.stop();
   setConnectionIndicator('connecting');
   setOrbStatus('Connecting…');
+  setCallActive(true);
   try {
     await mic.start();
     micIndicator.classList.add('active');
-    if (settings) settings.setMicStatus('Active');
   } catch (error) {
     micIndicator.classList.remove('active');
-    if (settings) settings.setMicStatus('Blocked — check browser permission');
+    setCallActive(false);
     if (error && (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError')) {
       setOrbStatus('Microphone access needed');
-      micPermissionBtn.classList.remove('hidden');
-      micPermissionBtn.textContent = 'Enable microphone';
       setConnectionIndicator('disconnected');
+      await addSystemBubble('Microphone access is needed. Allow it in your browser settings, then tap the call button again.');
       return;
     }
     setOrbStatus('Microphone unavailable');
@@ -214,9 +213,10 @@ async function startVoiceSession() {
         : null
     );
   } catch (error) {
+    setCallActive(false);
     setConnectionIndicator('error');
     setOrbStatus('Connection failed');
-    await addSystemBubble(error.message || 'Could not connect to the Gemini Live API. Check your API key in .env and reconnect.');
+    await addSystemBubble(error.message || 'Could not connect to the Gemini Live API. Check your API key in .env and try again.');
   }
 }
 
@@ -225,17 +225,18 @@ function createFishClient() {
     onStatus: (status) => {
       setConnectionIndicator(status);
       if (status === 'disconnected') {
+        setCallActive(false);
         if (mainOrb) mainOrb.setState('idle');
-        setOrbStatus('Disconnected');
+        setOrbStatus('Tap to call');
         micIndicator.classList.remove('active');
       }
     },
     onReady: () => {
+      setCallActive(true);
       setConnectionIndicator('connected');
       mainOrb && mainOrb.setState('listening');
       setOrbStatus('Listening');
       micIndicator.classList.add('active');
-      if (settings) settings.setMicStatus('Active (Fish)');
     },
     onMode: (mode) => {
       if (!mainOrb) return;
@@ -256,10 +257,12 @@ function createFishClient() {
 async function startFishSession() {
   setConnectionIndicator('connecting');
   setOrbStatus('Connecting…');
+  setCallActive(true);
   if (!fishClient) createFishClient();
   try {
-    await fishClient.connect();
+    await fishClient.connect(preferences.fishVoiceId);
   } catch (error) {
+    setCallActive(false);
     micIndicator.classList.remove('active');
     setConnectionIndicator('error');
     setOrbStatus('Connection failed');
@@ -268,7 +271,12 @@ async function startFishSession() {
 }
 
 function scheduleReconnect() {
-  if (manualStop || !mic.active || reconnectTimer || reconnectAttempts >= 5) return;
+  if (manualStop || !mic.active || reconnectTimer) return;
+  if (reconnectAttempts >= 5) {
+    setCallActive(false);
+    setOrbStatus('Tap to call');
+    return;
+  }
   reconnectAttempts += 1;
   reconnectTimer = setTimeout(() => {
     reconnectTimer = null;
@@ -288,10 +296,10 @@ function stopVoiceSession() {
   mic.stop();
   player.stop();
   micIndicator.classList.remove('active');
-  if (settings) settings.setMicStatus('Off');
   setConnectionIndicator('disconnected');
+  setCallActive(false);
   if (mainOrb) mainOrb.setState('idle');
-  setOrbStatus('Disconnected');
+  setOrbStatus('Tap to call');
 }
 
 function createLiveClient() {
@@ -300,12 +308,13 @@ function createLiveClient() {
       setConnectionIndicator(status);
       if (status === 'disconnected' || status === 'error') {
         if (mainOrb) mainOrb.setState('idle');
-        setOrbStatus(status === 'error' ? 'Connection error' : 'Disconnected');
+        setOrbStatus(status === 'error' ? 'Connection error' : 'Reconnecting…');
         scheduleReconnect();
       }
     },
     onReady: () => {
       reconnectAttempts = 0;
+      setCallActive(true);
       setConnectionIndicator('connected');
       mainOrb && mainOrb.setState('listening');
       setOrbStatus('Listening');
@@ -321,6 +330,7 @@ function createLiveClient() {
     onTurnComplete: handleTurnComplete,
     onError: (message) => {
       manualStop = true;
+      setCallActive(false);
       addSystemBubble(message);
     },
   });
@@ -336,10 +346,10 @@ player.onStateChange = (playing) => {
 async function loadPreferences() {
   preferences.voice = (await store.getPreference('voice', 'Kore')) || 'Kore';
   preferences.volume = (await store.getPreference('volume', 0.9)) ?? 0.9;
-  preferences.autoListen = (await store.getPreference('autoListen', true)) !== false;
   preferences.directKey = (await store.getPreference('directKey', '')) || '';
   preferences.directModel = (await store.getPreference('directModel', '')) || '';
-  preferences.connectionType = (await store.getPreference('connectionType', 'gemini')) || 'gemini';
+  preferences.connectionType = (await store.getPreference('connectionType', 'fish')) || 'fish';
+  preferences.fishVoiceId = (await store.getPreference('fishVoiceId', '')) || '';
   player.setVolume(preferences.volume);
 }
 
@@ -354,48 +364,21 @@ async function restoreHistory() {
   scrollConversation();
 }
 
-async function checkAutoConnect() {
-  if (preferences.connectionType === 'fish') {
-    setOrbStatus('Tap to talk to Fish');
-    micPermissionBtn.classList.remove('hidden');
-    micPermissionBtn.textContent = 'Start Fish voice call';
-    if (settings) settings.setMicStatus('Not started');
-    return;
-  }
-  let permission = 'unknown';
-  try {
-    const result = await navigator.permissions.query({ name: 'microphone' });
-    permission = result.state;
-    result.onchange = () => {
-      if (settings) settings.setMicStatus(result.state);
-    };
-    if (settings) settings.setMicStatus(result.state);
-  } catch {
-    permission = 'unknown';
-  }
-  if (preferences.autoListen && (permission === 'granted' || permission === 'unknown')) {
-    startVoiceSession();
-  } else if (permission === 'denied') {
-    setOrbStatus('Microphone blocked');
-    micPermissionBtn.classList.remove('hidden');
-    micPermissionBtn.textContent = 'Microphone blocked — check browser settings';
-    if (settings) settings.setMicStatus('Blocked');
-  } else {
-    setOrbStatus('Tap to begin');
-    micPermissionBtn.classList.remove('hidden');
-    micPermissionBtn.textContent = 'Enable microphone & start';
-    if (settings) settings.setMicStatus('Not enabled');
-  }
-}
-
 async function enterMainScreen() {
   splash.classList.add('hidden');
   mainScreen.classList.remove('hidden');
   mainOrb = new Orb(document.getElementById('orb'));
   mainOrb.setState('idle');
-  setOrbStatus('Waking up…');
-  await checkAutoConnect();
+  setOrbStatus('Tap to call');
 }
+
+callBtn.addEventListener('click', () => {
+  if (callActive) {
+    stopVoiceSession();
+  } else {
+    startVoiceSession();
+  }
+});
 
 textForm.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -412,11 +395,48 @@ textForm.addEventListener('submit', async (event) => {
     setOrbStatus('Thinking');
   } else {
     await addBubble('user', text);
-    await addSystemBubble('Voice session is not connected. Open settings to reconnect.');
+    await addSystemBubble('Start a call first using the call button.');
   }
 });
 
-micPermissionBtn.addEventListener('click', () => startVoiceSession());
+attachBtn.addEventListener('click', () => fileInput.click());
+
+fileInput.addEventListener('change', () => {
+  for (const file of fileInput.files) {
+    attachments.push({ id: `${Date.now()}-${file.name}`, file, url: URL.createObjectURL(file) });
+  }
+  fileInput.value = '';
+  renderAttachments();
+});
+
+function renderAttachments() {
+  attachmentsContainer.innerHTML = '';
+  for (const attachment of attachments) {
+    const chip = document.createElement('div');
+    chip.className = 'attachment-chip';
+    if (attachment.file.type.startsWith('image/')) {
+      const img = document.createElement('img');
+      img.src = attachment.url;
+      img.alt = attachment.file.name;
+      chip.appendChild(img);
+    }
+    const name = document.createElement('span');
+    name.textContent = attachment.file.name;
+    chip.appendChild(name);
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'attachment-remove';
+    remove.textContent = '×';
+    remove.setAttribute('aria-label', `Remove ${attachment.file.name}`);
+    remove.addEventListener('click', () => {
+      URL.revokeObjectURL(attachment.url);
+      attachments.splice(attachments.indexOf(attachment), 1);
+      renderAttachments();
+    });
+    chip.appendChild(remove);
+    attachmentsContainer.appendChild(chip);
+  }
+}
 
 window.addEventListener('pointerdown', () => {
   mic.resume();
@@ -438,70 +458,16 @@ async function init() {
         live.setVoice(voice);
         if (live.connected) startVoiceSession();
       },
-      onVolumeChange: async (volume) => {
-        preferences.volume = volume;
-        player.setVolume(volume);
-        if (fishClient) fishClient.setVolume(volume);
-        await store.setPreference('volume', volume);
-      },
-      onAutoListenChange: async (enabled) => {
-        preferences.autoListen = enabled;
-        await store.setPreference('autoListen', enabled);
-      },
-      onReconnect: () => {
-        reconnectAttempts = 0;
-        startVoiceSession();
-      },
-      onConnectionTypeChange: async (type) => {
-        preferences.connectionType = type;
-        await store.setPreference('connectionType', type);
-        if (fishClient) fishClient.disconnect();
-        if (live) live.disconnect();
-        mic.stop();
-        settings.close();
-        startVoiceSession();
-      },
-      onSaveDirect: async ({ apiKey, model }) => {
-        preferences.directKey = apiKey;
-        preferences.directModel = model;
-        await store.setPreference('directKey', apiKey);
-        await store.setPreference('directModel', model);
-        settings.setModel(model || 'gemini-4-live');
-        settings.close();
-        startVoiceSession();
-      },
-      onRemoveDirect: async () => {
-        preferences.directKey = '';
-        preferences.directModel = '';
-        await store.removePreference('directKey');
-        await store.removePreference('directModel');
-      },
-      onClearHistory: async () => {
-        await store.clearMessages();
-        conversation.innerHTML = '';
-        await addSystemBubble('Conversation history cleared.');
-      },
-      onResetMemory: async () => {
-        await store.clearMemory();
-        await addSystemBubble('Assistant memory reset.');
+      onFishVoiceChange: async (voiceId) => {
+        preferences.fishVoiceId = voiceId;
+        await store.setPreference('fishVoiceId', voiceId);
+        if (fishClient && fishClient.connected) {
+          await fishClient.disconnect();
+          startFishSession();
+        }
       },
     },
   });
-
-  if (preferences.directKey) {
-    settings.setModel(preferences.directModel || 'gemini-4-live');
-  } else {
-    try {
-      const configResponse = await fetch('api/config');
-      const config = await configResponse.json();
-      settings.setModel(config.model);
-      if (!config.configured) {
-        settings.setConnectionStatus('API key missing');
-      }
-    } catch {
-      settings.setModel('Unavailable');
-    }
-  }
 
   setTimeout(() => {
     splash.classList.add('leaving');
