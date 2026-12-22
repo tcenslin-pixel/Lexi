@@ -15,6 +15,14 @@ export function initSettings({ preferences, callbacks }) {
     voiceSelect.appendChild(option);
   }
 
+  const fishVoiceIds = new Set(Array.from(fishVoiceSelect.options, (option) => option.value));
+  if (preferences.fishVoiceId && !fishVoiceIds.has(preferences.fishVoiceId)) {
+    const option = document.createElement('option');
+    option.value = preferences.fishVoiceId;
+    option.textContent = `Custom - ${preferences.fishVoiceId}`;
+    fishVoiceSelect.appendChild(option);
+  }
+
   voiceSelect.value = preferences.voice;
   fishVoiceSelect.value = preferences.fishVoiceId || '';
 

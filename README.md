@@ -35,7 +35,7 @@ speech-to-speech conversation.
 The app loads the Fish Web SDK from a CDN and connects with the agent ID only. Orb states and chat
 transcripts are driven by Fish SDK events. If you see `agent_not_public`, complete step 1 first.
 
-Official voice presets include Delia and Sheila (female) and Adrian (male). The Fish browser SDK does not expose pitch or speaking-speed controls. Speaking speed is an agent-level `voice.speed` setting in the Fish console/API and requires publishing to affect live sessions.
+Official voice presets include Delia, Sheila, E-girl, and Hannah (female), plus Adrian, Energetic Male, and Energetic Young (male). The Fish browser SDK does not expose pitch or speaking-speed controls. Speaking speed is an agent-level `voice.speed` setting in the Fish console/API and requires publishing to affect live sessions.
 
 ## Gemini Live (server mode)
 
