@@ -1,5 +1,7 @@
 # LEXI-AI
 
+[![Deploy to Render](https://render.com/images/deploy/deploy-button.svg)](https://render.com/deploy?repo=tcenslin-pixel/Lexi)
+
 A personal AI voice assistant. Dark navy and violet interface, animated energy orb, and natural
 speech-to-speech conversation powered by the Google Gemini Live API (`gemini-4-live`).
 
