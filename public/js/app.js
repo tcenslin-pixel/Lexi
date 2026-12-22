@@ -1,7 +1,6 @@
 import { Orb, initParticles } from './orb.js';
 import { MicCapture, AudioPlayer } from './audio.js';
 import { LiveClient } from './live.js';
-import { StandardVoiceClient } from './standard.js';
 import * as store from './storage.js';
 import { initSettings } from './settings.js';
 
@@ -33,17 +32,9 @@ const mic = new MicCapture({
   onActivity: handleMicActivity,
 });
 
-const preferences = {
-  voice: 'Kore',
-  volume: 0.9,
-  autoListen: true,
-  directKey: '',
-  directModel: '',
-  directProvider: 'live',
-};
+const preferences = { voice: 'Kore', volume: 0.9, autoListen: true };
 
 let live = null;
-let standardClient = null;
 let settings = null;
 let manualStop = false;
 let reconnectTimer = null;
@@ -178,24 +169,8 @@ function handleMicActivity(rms) {
   }
 }
 
-function effectiveModel() {
-  if (preferences.directModel) return preferences.directModel;
-  if (preferences.directProvider === 'gemini-standard') return 'gemini-2.0-flash';
-  if (preferences.directProvider === 'grok') return 'grok-3-mini';
-  if (preferences.directProvider === 'groq') return 'llama-3.3-70b-versatile';
-  if (preferences.directProvider === 'openrouter') return 'meta-llama/llama-3.3-70b-instruct:free';
-  return 'gemini-2.5-flash-native-audio-preview';
-}
-
-function usesStandardVoice() {
-  return Boolean(preferences.directKey) && preferences.directProvider !== 'live';
-}
-
 async function startVoiceSession() {
   micPermissionBtn.classList.add('hidden');
-  if (usesStandardVoice()) {
-    return startStandardSession();
-  }
   manualStop = false;
   player.stop();
   setConnectionIndicator('connecting');
@@ -246,7 +221,6 @@ function stopVoiceSession() {
   }
   reconnectAttempts = 0;
   live.disconnect();
-  if (standardClient) standardClient.stop();
   mic.stop();
   player.stop();
   micIndicator.classList.remove('active');
@@ -254,68 +228,6 @@ function stopVoiceSession() {
   setConnectionIndicator('disconnected');
   if (mainOrb) mainOrb.setState('idle');
   setOrbStatus('Disconnected');
-}
-
-function createStandardClient() {
-  standardClient = new StandardVoiceClient({
-    onStatus: (status) => {
-      if (status === 'listening') {
-        setConnectionIndicator('connected');
-        mainOrb && mainOrb.setState('listening');
-        setOrbStatus('Listening');
-      } else if (status === 'thinking') {
-        mainOrb && mainOrb.setState('thinking');
-        setOrbStatus('Thinking');
-      } else if (status === 'speaking') {
-        mainOrb && mainOrb.setState('speaking');
-        mainOrb.pulse(0.4);
-        setOrbStatus('Speaking');
-      } else if (status === 'connected') {
-        setConnectionIndicator('connected');
-      } else if (status === 'error') {
-        setConnectionIndicator('error');
-        mainOrb && mainOrb.setState('idle');
-        setOrbStatus('Connection error');
-      }
-    },
-    onReady: () => {},
-    onUserTranscript: (text) => addBubble('user', text),
-    onLexiText: (text) => {
-      if (!currentLexiBubble) startLexiBubble();
-      currentLexiText += text;
-      currentLexiBubble.textContent = currentLexiText;
-      scrollConversation();
-    },
-    onTurnComplete: () => {
-      if (currentLexiBubble && currentLexiText.trim()) {
-        store.addMessage('lexi', currentLexiText.trim());
-      }
-      currentLexiBubble = null;
-      currentLexiText = '';
-    },
-    onError: async (message) => {
-      await addSystemBubble(message);
-    },
-  });
-  return standardClient;
-}
-
-async function startStandardSession() {
-  setConnectionIndicator('connecting');
-  setOrbStatus('Connecting…');
-  if (!standardClient) createStandardClient();
-  try {
-    await standardClient.connect({
-      apiKey: preferences.directKey,
-      model: effectiveModel(),
-      provider: preferences.directProvider,
-      volume: preferences.volume,
-    });
-  } catch (error) {
-    setConnectionIndicator('error');
-    setOrbStatus('Connection failed');
-    await addSystemBubble(error.message || 'Could not start voice.');
-  }
 }
 
 function createLiveClient() {
@@ -357,11 +269,7 @@ async function loadPreferences() {
   preferences.voice = (await store.getPreference('voice', 'Kore')) || 'Kore';
   preferences.volume = (await store.getPreference('volume', 0.9)) ?? 0.9;
   preferences.autoListen = (await store.getPreference('autoListen', true)) !== false;
-  preferences.directKey = (await store.getPreference('directKey', '')) || '';
-  preferences.directModel = (await store.getPreference('directModel', '')) || '';
-  preferences.directProvider = (await store.getPreference('directProvider', 'live')) || 'live';
   player.setVolume(preferences.volume);
-  if (standardClient) standardClient.setVolume(preferences.volume);
 }
 
 async function restoreHistory() {
@@ -417,11 +325,7 @@ textForm.addEventListener('submit', async (event) => {
   if (!text) return;
   textInput.value = '';
   await addBubble('user', text);
-  if (standardClient && standardClient.active) {
-    mainOrb && mainOrb.setState('thinking');
-    setOrbStatus('Thinking');
-    standardClient.ask(text);
-  } else if (live && live.connected) {
+  if (live && live.connected) {
     live.sendText(text);
     receivedTextPartThisTurn = false;
     mainOrb && mainOrb.setState('thinking');
@@ -436,12 +340,14 @@ micPermissionBtn.addEventListener('click', () => startVoiceSession());
 window.addEventListener('pointerdown', () => {
   mic.resume();
   player.resume();
-  if (standardClient && standardClient.speaking) standardClient.interrupt();
 }, { once: false });
 
 async function init() {
   createLiveClient();
   await loadPreferences();
+  await store.removePreference('directKey');
+  await store.removePreference('directModel');
+  await store.removePreference('directProvider');
   await restoreHistory();
 
   settings = initSettings({
@@ -456,7 +362,6 @@ async function init() {
       onVolumeChange: async (volume) => {
         preferences.volume = volume;
         player.setVolume(volume);
-        if (standardClient) standardClient.setVolume(volume);
         await store.setPreference('volume', volume);
       },
       onAutoListenChange: async (enabled) => {
@@ -476,40 +381,18 @@ async function init() {
         await store.clearMemory();
         await addSystemBubble('Assistant memory reset.');
       },
-      onSaveDirect: async ({ apiKey, model }) => {
-        preferences.directKey = apiKey;
-        preferences.directModel = model;
-        await store.setPreference('directKey', apiKey);
-        await store.setPreference('directModel', model);
-        settings.setModel(effectiveModel());
-        settings.close();
-        startVoiceSession();
-      },
-      onProviderChange: async (provider) => {
-        preferences.directProvider = provider;
-        await store.setPreference('directProvider', provider);
-        settings.setModel(effectiveModel());
-      },
-      onRemoveDirect: async () => {
-        preferences.directKey = '';
-        await store.setPreference('directKey', '');
-      },
     },
   });
 
-  if (preferences.directKey) {
-    settings.setModel(effectiveModel());
-  } else {
-    try {
-      const configResponse = await fetch('api/config');
-      const config = await configResponse.json();
-      settings.setModel(config.model);
-      if (!config.configured) {
-        settings.setConnectionStatus('API key missing');
-      }
-    } catch {
-      settings.setModel('Unavailable');
+  try {
+    const configResponse = await fetch('api/config');
+    const config = await configResponse.json();
+    settings.setModel(config.model);
+    if (!config.configured) {
+      settings.setConnectionStatus('API key missing');
     }
+  } catch {
+    settings.setModel('Unavailable');
   }
 
   setTimeout(() => {

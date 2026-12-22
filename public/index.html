@@ -90,22 +90,7 @@
       </button>
     </header>
     <div id="settings-body">
-      <div class="setting-row column">
-        <label for="direct-provider">Connection type</label>
-        <select id="direct-provider">
-          <option value="live">Gemini Live (speech-to-speech)</option>
-          <option value="gemini-standard">Gemini standard (phone voice)</option>
-          <option value="grok">Grok (free API + phone voice)</option>
-          <option value="groq">Groq Cloud (free API + phone voice)</option>
-          <option value="openrouter">OpenRouter (free models + phone voice)</option>
-        </select>
-        <label for="direct-key-input">API key</label>
-        <input id="direct-key-input" type="password" placeholder="Paste your API key" autocomplete="off" />
-        <input id="direct-model-input" type="text" placeholder="Model: grok-3-mini" autocomplete="off" />
-        <button id="save-direct-btn" class="wide-btn">Save key &amp; connect</button>
-        <button id="remove-direct-btn" class="wide-btn danger">Remove saved key</button>
-        <p class="settings-note">Gemini Live connects through your server's secure API key and short-lived tokens — no key is stored in this browser. The API key field is only used by the Gemini standard, Grok, Groq Cloud and OpenRouter modes.</p>
-      </div>
+      <p class="settings-note">Your Gemini API key is configured securely on the server (in .env) — it is never stored in this browser. If the connection says the key is missing, add GEMINI_API_KEY to the server's .env file and restart it.</p>
       <div class="setting-row">
         <label for="voice-select">Voice</label>
         <select id="voice-select"></select>

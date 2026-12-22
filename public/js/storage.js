@@ -64,6 +64,11 @@ export async function setPreference(key, value) {
   await tx(db, 'preferences', 'readwrite', (store) => store.put({ key, value }));
 }
 
+export async function removePreference(key) {
+  const db = await openDb();
+  await tx(db, 'preferences', 'readwrite', (store) => store.delete(key));
+}
+
 export async function setMemory(key, value) {
   const db = await openDb();
   await tx(db, 'memory', 'readwrite', (store) => store.put({ key, value, updatedAt: Date.now() }));

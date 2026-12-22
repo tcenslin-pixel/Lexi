@@ -551,24 +551,3 @@ body {
   }
 }
 
-.setting-row.column {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 10px;
-}
-
-.setting-row.column input[type='password'],
-.setting-row.column input[type='text'] {
-  width: 100%;
-  padding: 12px 16px;
-  border-radius: 12px;
-  border: 1px solid var(--glass-border);
-  background: var(--bg-navy);
-  color: var(--text);
-  font-size: 14px;
-  outline: none;
-}
-
-.setting-row.column input:focus {
-  border-color: rgba(168, 85, 247, 0.5);
-}
