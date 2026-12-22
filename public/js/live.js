@@ -1,3 +1,7 @@
+const DEFAULT_MODEL = 'gemini-2.5-flash-native-audio-preview';
+const WEBSOCKET_URL =
+  'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
+
 export class LiveClient {
   constructor(handlers) {
     this.handlers = handlers;
@@ -8,18 +12,26 @@ export class LiveClient {
     this.connected = false;
   }
 
-  async connect() {
+  async connect(direct) {
     this.disconnect();
     this.handlers.onStatus('connecting');
-    const [personalityResponse, sessionResponse] = await Promise.all([
-      fetch('/api/personality'),
-      fetch('/api/session', { method: 'POST' }),
-    ]);
-    const session = await sessionResponse.json();
-    if (!sessionResponse.ok || session.error) {
-      throw new Error(session.error || 'Could not create a voice session.');
-    }
+    const personalityResponse = await fetch('config/lexi-personality.json');
     const personality = await personalityResponse.json();
+    let session;
+    if (direct && direct.apiKey) {
+      session = {
+        token: direct.apiKey,
+        model: direct.model || DEFAULT_MODEL,
+        responseModalities: ['AUDIO', 'TEXT'],
+        websocketUrl: WEBSOCKET_URL,
+      };
+    } else {
+      const sessionResponse = await fetch('api/session', { method: 'POST' });
+      session = await sessionResponse.json();
+      if (!sessionResponse.ok || session.error) {
+        throw new Error(session.error || 'Could not create a voice session.');
+      }
+    }
     this.model = session.model;
     this.modalities = session.responseModalities || ['AUDIO', 'TEXT'];
     const socket = new WebSocket(`${session.websocketUrl}?key=${encodeURIComponent(session.token)}`);

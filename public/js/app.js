@@ -32,7 +32,13 @@ const mic = new MicCapture({
   onActivity: handleMicActivity,
 });
 
-const preferences = { voice: 'Kore', volume: 0.9, autoListen: true };
+const preferences = {
+  voice: 'Kore',
+  volume: 0.9,
+  autoListen: true,
+  directKey: '',
+  directModel: 'gemini-2.5-flash-native-audio-preview',
+};
 
 let live = null;
 let settings = null;
@@ -191,7 +197,11 @@ async function startVoiceSession() {
   }
   try {
     live.setVoice(preferences.voice);
-    await live.connect();
+    await live.connect(
+      preferences.directKey
+        ? { apiKey: preferences.directKey, model: preferences.directModel }
+        : null
+    );
   } catch (error) {
     setConnectionIndicator('error');
     setOrbStatus('Connection failed');
@@ -247,6 +257,10 @@ async function loadPreferences() {
   preferences.voice = (await store.getPreference('voice', 'Kore')) || 'Kore';
   preferences.volume = (await store.getPreference('volume', 0.9)) ?? 0.9;
   preferences.autoListen = (await store.getPreference('autoListen', true)) !== false;
+  preferences.directKey = (await store.getPreference('directKey', '')) || '';
+  preferences.directModel =
+    (await store.getPreference('directModel', 'gemini-2.5-flash-native-audio-preview')) ||
+    'gemini-2.5-flash-native-audio-preview';
   player.setVolume(preferences.volume);
 }
 
@@ -353,18 +367,35 @@ async function init() {
         await store.clearMemory();
         await addSystemBubble('Assistant memory reset.');
       },
+      onSaveDirect: async ({ apiKey, model }) => {
+        preferences.directKey = apiKey;
+        preferences.directModel = model || 'gemini-2.5-flash-native-audio-preview';
+        await store.setPreference('directKey', apiKey);
+        await store.setPreference('directModel', preferences.directModel);
+        settings.setModel(preferences.directModel);
+        settings.close();
+        startVoiceSession();
+      },
+      onRemoveDirect: async () => {
+        preferences.directKey = '';
+        await store.setPreference('directKey', '');
+      },
     },
   });
 
-  try {
-    const configResponse = await fetch('/api/config');
-    const config = await configResponse.json();
-    settings.setModel(config.model);
-    if (!config.configured && settings) {
-      settings.setConnectionStatus('API key missing');
+  if (preferences.directKey) {
+    settings.setModel(preferences.directModel);
+  } else {
+    try {
+      const configResponse = await fetch('api/config');
+      const config = await configResponse.json();
+      settings.setModel(config.model);
+      if (!config.configured) {
+        settings.setConnectionStatus('API key missing');
+      }
+    } catch {
+      settings.setModel('Unavailable');
     }
-  } catch {
-    settings.setModel('Unavailable');
   }
 
   setTimeout(() => {

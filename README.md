@@ -19,6 +19,28 @@ speech-to-speech conversation powered by the Google Gemini Live API.
   it for a short-lived session token.
 - **Installable on Android** — serves as a PWA; works on mobile browsers and desktop.
 
+## Quick start — no server needed
+
+The app can connect **directly from your browser** to the Gemini Live API. Your API key is entered
+once in the app's **Settings → Direct connection** and stored only in your browser on your device —
+it is never written into the app code and never touches another server.
+
+1. Open the app (a phone-friendly address: see **GitHub Pages** below).
+2. Open **Settings** (gear icon) → under **Direct connection**, paste your API key →
+   **Save key & connect**.
+3. Allow the microphone when asked → start talking.
+
+If you prefer a backend (short-lived tokens, key held only on the server), use the local or Render
+setup below instead — leave the direct key empty and the app uses the server automatically.
+
+## Hosting on GitHub Pages (free, no server)
+
+1. On GitHub, open your repo → **Settings** → **Pages**.
+2. Under **Build and deployment** → **Source**, choose **Deploy from a branch**.
+3. Branch: **main**, folder: **/(root)** → **Save**.
+4. After about a minute, the app is live at `https://<your-username>.github.io/<repo>/` — open it on
+   your phone, paste your API key in Settings, and allow the microphone.
+
 ## Setup
 
 ### 1. Get a Gemini API key

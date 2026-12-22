@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="LEXI-AI" />
   <title>LEXI-AI</title>
-  <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
   <canvas id="particles" aria-hidden="true"></canvas>
@@ -90,6 +90,14 @@
       </button>
     </header>
     <div id="settings-body">
+      <div class="setting-row column">
+        <label for="direct-key-input">Direct connection — no server needed</label>
+        <input id="direct-key-input" type="password" placeholder="Paste your Gemini API key" autocomplete="off" />
+        <input id="direct-model-input" type="text" placeholder="Model: gemini-2.5-flash-native-audio-preview" autocomplete="off" />
+        <button id="save-direct-btn" class="wide-btn">Save key &amp; connect</button>
+        <button id="remove-direct-btn" class="wide-btn danger">Remove saved key</button>
+        <p class="settings-note">Your key is stored only in this browser on this device and sent directly to Google. It is never written into the app code.</p>
+      </div>
       <div class="setting-row">
         <label for="voice-select">Voice</label>
         <select id="voice-select"></select>
@@ -124,6 +132,6 @@
     </div>
   </section>
 
-  <script type="module" src="/js/app.js"></script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>
