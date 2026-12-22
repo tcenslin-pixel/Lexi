@@ -62,6 +62,12 @@ export class FishClient {
     if (this.session) this.session.setOutputVolume(volume);
   }
 
+  async startAudio() {
+    if (this.session && typeof this.session.startAudio === 'function') {
+      await this.session.startAudio();
+    }
+  }
+
   async disconnect() {
     this.active = false;
     if (this.session) {

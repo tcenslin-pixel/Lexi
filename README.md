@@ -11,6 +11,9 @@ speech-to-speech conversation.
   waves, with an automatic fade transition into the assistant.
 - **One-button calls** — a single call button starts the voice call; tap again to end it. The orb
   shows her states: idle, listening, thinking, speaking, and interrupted when you talk over her.
+- **Automatic voice start** — after the splash, LEXI attempts to start automatically. If microphone
+  permission is needed, a visible button lets you allow access and start safely. A first tap can also
+  unlock audio when the browser blocks automatic playback.
 - **Fish AI voice agent (default)** — connects to your Fish Audio public agent with just the agent
   ID. No API key or backend needed.
 - **Gemini Live option** — speech-to-speech through the Gemini Live API (`gemini-4-live`),

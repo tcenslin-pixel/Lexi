@@ -17,6 +17,7 @@ const orbStatus = document.getElementById('orb-status');
 const caption = document.getElementById('caption');
 const micIndicator = document.getElementById('mic-indicator');
 const connectionIndicator = document.getElementById('connection-indicator');
+const micPermissionBtn = document.getElementById('mic-permission-btn');
 const callBtn = document.getElementById('call-btn');
 const sendBtn = document.getElementById('send-btn');
 const textForm = document.getElementById('text-form');
@@ -55,6 +56,7 @@ let callActive = false;
 let manualStop = false;
 let reconnectTimer = null;
 let reconnectAttempts = 0;
+let autoStartTimer = null;
 let userSpeaking = false;
 let lastSpeechAt = 0;
 let wasSpeaking = false;
@@ -73,6 +75,13 @@ function setConnectionIndicator(status) {
   if (status === 'connected') connectionIndicator.classList.add('connected');
   else if (status === 'connecting') connectionIndicator.classList.add('connecting');
   else if (status === 'error' || status === 'disconnected') connectionIndicator.classList.add('error');
+}
+
+async function showMicrophonePermission(message) {
+  micPermissionBtn.classList.remove('hidden');
+  setOrbStatus('Microphone access needed');
+  setConnectionIndicator('disconnected');
+  await addSystemBubble(message);
 }
 
 function setCallActive(active) {
@@ -191,11 +200,12 @@ function handleMicActivity(rms) {
   }
 }
 
-async function startVoiceSession() {
-  if (preferences.connectionType === 'fish') {
-    return startFishSession();
-  }
+async function startVoiceSession(automatic = false) {
   manualStop = false;
+  micPermissionBtn.classList.add('hidden');
+  if (preferences.connectionType === 'fish') {
+    return startFishSession(automatic);
+  }
   player.stop();
   setConnectionIndicator('connecting');
   setOrbStatus('Connecting…');
@@ -207,9 +217,11 @@ async function startVoiceSession() {
     micIndicator.classList.remove('active');
     setCallActive(false);
     if (error && (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError')) {
-      setOrbStatus('Microphone access needed');
-      setConnectionIndicator('disconnected');
-      await addSystemBubble('Microphone access is needed. Allow it in your browser settings, then tap the call button again.');
+      await showMicrophonePermission(
+        automatic
+          ? 'Automatic start needs microphone access. Tap “Allow microphone and start LEXI” to try again.'
+          : 'Microphone access is needed. Allow it in your browser settings, then tap the call button again.'
+      );
       return;
     }
     setOrbStatus('Microphone unavailable');
@@ -245,6 +257,7 @@ function createFishClient() {
     },
     onReady: () => {
       setCallActive(true);
+      micPermissionBtn.classList.add('hidden');
       setConnectionIndicator('connected');
       mainOrb && mainOrb.setState('listening');
       setOrbStatus('Listening');
@@ -266,7 +279,9 @@ function createFishClient() {
   return fishClient;
 }
 
-async function startFishSession() {
+async function startFishSession(automatic = false) {
+  manualStop = false;
+  micPermissionBtn.classList.add('hidden');
   setConnectionIndicator('connecting');
   setOrbStatus('Connecting…');
   setCallActive(true);
@@ -278,7 +293,17 @@ async function startFishSession() {
     micIndicator.classList.remove('active');
     setConnectionIndicator('error');
     setOrbStatus('Connection failed');
-    await addSystemBubble(fishClient.describeError(error));
+    const code = error?.code || error?.cause?.code;
+    if (code === 'mic_permission_denied') {
+      await showMicrophonePermission(
+        automatic
+          ? 'Automatic start needs microphone access. Tap “Allow microphone and start LEXI” to try again.'
+          : 'Microphone access is needed. Allow it in your browser settings, then tap the call button again.'
+      );
+      return;
+    }
+    const message = fishClient.describeError(error);
+    await addSystemBubble(automatic ? `${message} Tap the call button to try again.` : message);
   }
 }
 
@@ -298,6 +323,11 @@ function scheduleReconnect() {
 
 function stopVoiceSession() {
   manualStop = true;
+  if (autoStartTimer) {
+    clearTimeout(autoStartTimer);
+    autoStartTimer = null;
+  }
+  micPermissionBtn.classList.add('hidden');
   if (reconnectTimer) {
     clearTimeout(reconnectTimer);
     reconnectTimer = null;
@@ -327,6 +357,7 @@ function createLiveClient() {
     onReady: () => {
       reconnectAttempts = 0;
       setCallActive(true);
+      micPermissionBtn.classList.add('hidden');
       setConnectionIndicator('connected');
       mainOrb && mainOrb.setState('listening');
       setOrbStatus('Listening');
@@ -365,6 +396,20 @@ async function loadPreferences() {
   player.setVolume(preferences.volume);
 }
 
+async function autoStartVoiceSession() {
+  if (callActive || manualStop) return;
+  if (navigator.permissions && navigator.permissions.query) {
+    try {
+      const permission = await navigator.permissions.query({ name: 'microphone' });
+      if (permission.state === 'denied') {
+        await showMicrophonePermission('Microphone access is blocked. Allow it in your browser settings, then tap “Allow microphone and start LEXI”.');
+        return;
+      }
+    } catch {}
+  }
+  await startVoiceSession(true);
+}
+
 async function enterMainScreen() {
   stopStartupChime();
   splash.classList.add('hidden');
@@ -372,15 +417,32 @@ async function enterMainScreen() {
   mainScreen.classList.remove('hidden');
   mainOrb = new OrbImage(document.getElementById('orb-img'));
   mainOrb.setState('idle');
-  setOrbStatus('Tap to call');
+  setOrbStatus('Starting LEXI…');
+  autoStartTimer = setTimeout(() => {
+    autoStartTimer = null;
+    autoStartVoiceSession().catch((error) => {
+      setOrbStatus('Tap to call');
+      addSystemBubble(error.message || 'Could not start LEXI automatically. Tap the call button to try again.');
+    });
+  }, 300);
 }
 
 callBtn.addEventListener('click', () => {
+  if (autoStartTimer) {
+    clearTimeout(autoStartTimer);
+    autoStartTimer = null;
+  }
+  micPermissionBtn.classList.add('hidden');
   if (callActive) {
     stopVoiceSession();
   } else {
     startVoiceSession();
   }
+});
+
+micPermissionBtn.addEventListener('click', () => {
+  micPermissionBtn.classList.add('hidden');
+  startVoiceSession();
 });
 
 textForm.addEventListener('submit', async (event) => {
@@ -453,6 +515,7 @@ function renderAttachments() {
 window.addEventListener('pointerdown', () => {
   mic.resume();
   player.resume();
+  if (fishClient && fishClient.connected) fishClient.startAudio().catch(() => {});
   if (fishClient && fishClient.speaking) fishClient.interrupt();
 }, { once: false });
 
