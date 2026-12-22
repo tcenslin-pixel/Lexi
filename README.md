@@ -73,6 +73,30 @@ Microphone access requires a **secure context**: `localhost` or HTTPS.
 On first open, tap **Enable microphone & start** if automatic listening does not begin. The orb
 shows her state: idle, listening, thinking, speaking, and interrupted when you talk over her.
 
+## Deploying to your phone (Render)
+
+The easiest way to use LEXI-AI on Android is to deploy this repo to
+[Render](https://render.com) (free tier), which gives you an HTTPS address — required for the
+microphone to work on your phone.
+
+1. Push this repo to your GitHub account (already done for `tcenslin-pixel/Lexi`).
+2. Sign up at [render.com](https://render.com) with GitHub and grant access to the repo.
+3. New → **Web Service** → select `Lexi`. Render reads `render.yaml` automatically.
+4. Add an environment variable **GEMINI_API_KEY** with your API key (it is never committed to the
+   repo — Render injects it at runtime).
+5. Deploy. You get an address like `https://lexi-ai.onrender.com`.
+6. Open that address in Chrome on your Android phone → **Enable microphone & start** → allow the
+   microphone.
+
+Notes:
+
+- Render's free tier spins down after ~15 minutes of inactivity; the first message after that can
+  take up to a minute while the server wakes up.
+- If your model name differs, change `GEMINI_LIVE_MODEL` in the Render dashboard environment
+  variables (or `render.yaml`) and redeploy.
+- Test on your computer first (`npm start` → localhost:3000) to confirm your API key and model work
+  before deploying.
+
 ## Project structure
 
 ```
