@@ -26,8 +26,9 @@ speech-to-speech conversation.
 
 1. In the Fish console, **publish** your agent and enable **Public access** on its Deploy page.
 2. Open the app and tap the **call button** to start a call.
-3. To use a specific Fish voice, open **Settings → Fish voice ID** and paste a voice ID from your
-   Fish console Voice Library. Leave empty to use the agent's default voice.
+3. To use a specific Fish voice, open **Settings → Fish voice** and pick one (for example
+   *Lexi*). *Agent default* uses the agent's configured voice. Additional voices can be added by
+   their voice ID from your Fish console Voice Library.
 
 The app loads the Fish Web SDK from a CDN and connects with the agent ID only. Orb states and chat
 transcripts are driven by Fish SDK events. If you see `agent_not_public`, complete step 1 first.

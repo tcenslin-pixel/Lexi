@@ -448,6 +448,7 @@ body {
 }
 
 #voice-select,
+#fish-voice-select,
 #direct-provider,
 #connection-type {
   padding: 9px 14px;

@@ -5,7 +5,7 @@ const VOICES = [
 
 export function initSettings({ preferences, callbacks }) {
   const voiceSelect = document.getElementById('voice-select');
-  const fishVoiceInput = document.getElementById('fish-voice-id');
+  const fishVoiceSelect = document.getElementById('fish-voice-select');
   const settingsScreen = document.getElementById('settings');
 
   for (const voice of VOICES) {
@@ -16,13 +16,13 @@ export function initSettings({ preferences, callbacks }) {
   }
 
   voiceSelect.value = preferences.voice;
-  fishVoiceInput.value = preferences.fishVoiceId || '';
+  fishVoiceSelect.value = preferences.fishVoiceId || '';
 
   voiceSelect.addEventListener('change', () => {
     callbacks.onVoiceChange(voiceSelect.value);
   });
-  fishVoiceInput.addEventListener('change', () => {
-    callbacks.onFishVoiceChange(fishVoiceInput.value.trim());
+  fishVoiceSelect.addEventListener('change', () => {
+    callbacks.onFishVoiceChange(fishVoiceSelect.value);
   });
 
   document.getElementById('settings-close').addEventListener('click', () => closeSettings());

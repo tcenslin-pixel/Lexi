@@ -102,14 +102,16 @@
       </button>
     </header>
     <div id="settings-body">
-      <div class="setting-row column">
+      <div class="setting-row">
         <label for="voice-select">Gemini voice</label>
         <select id="voice-select"></select>
       </div>
-      <div class="setting-row column">
-        <label for="fish-voice-id">Fish voice ID</label>
-        <input id="fish-voice-id" type="text" placeholder="Paste a voice ID from your Fish console" autocomplete="off" />
-        <p class="settings-note">Paste a voice ID from your Fish console Voice Library. Leave empty to use the agent's default voice.</p>
+      <div class="setting-row">
+        <label for="fish-voice-select">Fish voice</label>
+        <select id="fish-voice-select">
+          <option value="">Agent default</option>
+          <option value="933563129e564b19a115bedd57b7406a">Lexi</option>
+        </select>
       </div>
     </div>
   </section>
