@@ -78,7 +78,6 @@
             <line x1="5" y1="12" x2="19" y2="12"></line>
           </svg>
         </button>
-        <input id="file-input" type="file" accept="image/*,video/*,.pdf,.doc,.docx,.txt" multiple hidden />
         <input id="text-input" type="text" placeholder="Message LEXI-AI…" autocomplete="off" />
         <button type="button" id="call-btn" class="call-btn" aria-label="Start call">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -95,6 +94,68 @@
         </button>
       </form>
     </footer>
+  </section>
+
+  <section id="image-studio" class="screen hidden">
+    <header id="image-studio-header">
+      <h2>Image Studio</h2>
+      <button id="image-studio-close" class="icon-btn" aria-label="Close image studio">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </header>
+    <div id="image-studio-body">
+      <div class="image-tabs" role="tablist" aria-label="Image tools">
+        <button id="ai-image-tab" class="image-tab active" type="button" role="tab" aria-selected="true">Create / AI edit</button>
+        <button id="local-image-tab" class="image-tab" type="button" role="tab" aria-selected="false">Local editor</button>
+      </div>
+
+      <div id="ai-image-panel" class="image-panel" role="tabpanel">
+        <label class="image-label" for="image-prompt">What should I create or change?</label>
+        <textarea id="image-prompt" rows="3" maxlength="2000" placeholder="A glowing purple orb in a dark navy room..."></textarea>
+        <button id="reference-image-btn" class="wide-btn" type="button">Add reference image (optional)</button>
+        <input id="reference-image-input" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+        <div id="reference-image-preview" class="reference-image-preview hidden">
+          <img id="reference-image-preview-img" alt="Reference image" />
+          <button id="remove-reference-image" class="attachment-remove" type="button" aria-label="Remove reference image">×</button>
+        </div>
+        <button id="generate-image-btn" class="wide-btn primary" type="button">Create / edit image</button>
+        <p id="image-studio-status" class="settings-note" role="status">AI creation uses the secure backend. Local edits stay on your device.</p>
+        <img id="generated-image" class="generated-image hidden" alt="Generated or edited result" />
+        <div id="generated-image-actions" class="image-actions hidden">
+          <a id="generated-image-download" class="wide-btn" download>Download</a>
+          <button id="use-generated-image" class="wide-btn" type="button">Use in chat</button>
+        </div>
+      </div>
+
+      <div id="local-image-panel" class="image-panel hidden" role="tabpanel">
+        <button id="local-image-upload" class="wide-btn" type="button">Choose image to edit</button>
+        <input id="local-image-input" type="file" accept="image/*" hidden />
+        <button id="attach-existing-file" class="wide-btn" type="button">Attach existing file instead</button>
+        <input id="file-input" type="file" accept="image/*,video/*,.pdf,.doc,.docx,.txt" multiple hidden />
+        <p id="local-image-status" class="settings-note">Choose an image to rotate, adjust, download, or use in chat.</p>
+        <canvas id="local-image-canvas" class="local-image-canvas hidden"></canvas>
+        <div id="local-image-controls" class="hidden">
+          <div class="image-button-row">
+            <button id="rotate-image-left" class="wide-btn" type="button">Rotate left</button>
+            <button id="rotate-image-right" class="wide-btn" type="button">Rotate right</button>
+          </div>
+          <label class="image-slider-label" for="image-brightness">Brightness</label>
+          <input id="image-brightness" class="image-slider" type="range" min="0.4" max="1.6" step="0.05" value="1" />
+          <label class="image-slider-label" for="image-contrast">Contrast</label>
+          <input id="image-contrast" class="image-slider" type="range" min="0.4" max="1.6" step="0.05" value="1" />
+          <label class="image-slider-label" for="image-saturation">Saturation</label>
+          <input id="image-saturation" class="image-slider" type="range" min="0" max="2" step="0.05" value="1" />
+          <div class="image-button-row">
+            <button id="reset-image-edits" class="wide-btn" type="button">Reset</button>
+            <button id="download-edited-image" class="wide-btn" type="button">Download</button>
+          </div>
+          <button id="use-edited-image" class="wide-btn primary" type="button">Use in chat</button>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section id="settings" class="screen hidden">
@@ -117,6 +178,9 @@
         <select id="fish-voice-select">
           <option value="">Agent default</option>
           <option value="933563129e564b19a115bedd57b7406a">Lexi</option>
+          <option value="c70cfb98867a4bfb9ae20d2401257b92">Female - Delia</option>
+          <option value="f3a2b90078d54a65af4b95f63bc7798e">Female - Sheila</option>
+          <option value="bf322df2096a46f18c579d0baa36f41d">Male - Adrian</option>
         </select>
       </div>
     </div>

@@ -5,6 +5,7 @@ import { FishClient } from './fish.js';
 import { playStartupChime, stopStartupChime } from './sound.js';
 import * as store from './storage.js';
 import { initSettings } from './settings.js';
+import { initImageStudio } from './image-studio.js';
 
 const SPEECH_THRESHOLD = 0.015;
 const SPEECH_END_DELAY = 1400;
@@ -402,7 +403,15 @@ textForm.addEventListener('submit', async (event) => {
   }
 });
 
-attachBtn.addEventListener('click', () => fileInput.click());
+const imageStudio = initImageStudio({
+  onUseImage: (file) => {
+    attachments.push({ id: `${Date.now()}-${file.name}`, file, url: URL.createObjectURL(file) });
+    renderAttachments();
+  },
+  onAttachExisting: () => fileInput.click(),
+});
+
+attachBtn.addEventListener('click', () => imageStudio.open());
 
 fileInput.addEventListener('change', () => {
   for (const file of fileInput.files) {

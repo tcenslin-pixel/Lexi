@@ -18,6 +18,8 @@ speech-to-speech conversation.
 - **LEXI personality engine** — her personality lives in `public/config/lexi-personality.json`.
 - **Private local memory** — conversation history and preferences are stored in your browser's
   IndexedDB on this device only.
+- **Image Studio** — the **+** button opens local rotate/filter/download tools and optional AI
+  image creation/editing through the secure backend. Local edits stay on your device.
 - **Local attachments** — the **+** button lets you pick images, videos and documents; they appear
   as chips you can preview and remove. Files stay on your device and are not sent to the agent.
 - **Voice-only settings** — choose a Gemini voice or paste a Fish voice ID. Nothing else.
@@ -32,6 +34,8 @@ speech-to-speech conversation.
 
 The app loads the Fish Web SDK from a CDN and connects with the agent ID only. Orb states and chat
 transcripts are driven by Fish SDK events. If you see `agent_not_public`, complete step 1 first.
+
+Official voice presets include Delia and Sheila (female) and Adrian (male). The Fish browser SDK does not expose pitch or speaking-speed controls. Speaking speed is an agent-level `voice.speed` setting in the Fish console/API and requires publishing to affect live sessions.
 
 ## Gemini Live (server mode)
 
@@ -58,6 +62,8 @@ connection, the exact error is shown in the app. The app never triggers billing.
 | `GEMINI_LIVE_MODEL` | `gemini-4-live` | Live model used for sessions |
 | `GEMINI_RESPONSE_MODALITIES` | `AUDIO` | `gemini-4-live` accepts audio output only; bubbles use transcriptions |
 | `GEMINI_VOICE` | `Kore` | Default Gemini voice |
+| `IMAGE_API_KEY` | optional | Separate server-side key for AI image creation/editing |
+| `IMAGE_MODEL` | `gemini-nano-banana-3` | Gemini image model; your account must have access |
 | `PORT` | `3000` | Server port |
 
 ## Using it on your phone
@@ -78,6 +84,7 @@ public/js/app.js                 Application controller, call button, attachment
 public/js/live.js                Gemini Live API websocket client
 public/js/fish.js                Fish Audio agent client (Web SDK via CDN)
 public/js/audio.js               Microphone capture and audio playback
+public/js/image-studio.js        Local image editing and AI image requests
 public/js/orb.js                 Orb and particle animations
 public/js/storage.js             IndexedDB local storage
 public/js/settings.js            Voice-only settings logic
@@ -92,3 +99,4 @@ public/config/lexi-personality.json  LEXI personality (edit me)
   Google's Gemini Live API and Fish Audio, which receive audio to generate responses.
 - If a connection fails, the exact error is shown in the chat — responses are never simulated.
 - Microphone and live audio behavior can only be fully verified on a real device with your keys.
+- AI image generation is optional and uses a separate server-side `IMAGE_API_KEY`. Keep the backend private or add authentication before public deployment.
