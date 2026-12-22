@@ -3,7 +3,6 @@ services:
     name: lexi-ai
     runtime: node
     plan: free
-    buildCommand: npm install
     startCommand: npm start
     envVars:
       - key: GEMINI_API_KEY
