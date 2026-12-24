@@ -1072,7 +1072,7 @@ body.main-active #particles {
   }
 }
 
-#avatar-frame {
+#avatar-video {
   display: block;
   width: min(100%, 420px);
   height: min(62vh, 560px);
@@ -1080,6 +1080,7 @@ body.main-active #particles {
   border: 0;
   border-radius: 20px;
   background: #080713;
+  object-fit: contain;
   z-index: 3;
 }
 
@@ -1106,6 +1107,18 @@ body.main-active #particles {
   border-radius: 14px;
   background: rgba(13, 10, 31, 0.55);
   color: var(--text);
+}
+
+.image-textarea {
+  width: 100%;
+  min-height: 88px;
+  resize: vertical;
+  padding: 12px 14px;
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  background: rgba(13, 10, 31, 0.55);
+  color: var(--text);
+  font: inherit;
 }
 
 .image-tab {
