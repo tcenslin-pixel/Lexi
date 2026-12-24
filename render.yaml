@@ -7,7 +7,7 @@ services:
     envVars:
       - key: GEMINI_API_KEY=AQ.Ab8RN6IBfM5HCvQJrYwEROj2irZ0IMroAuIM-HBCsFR4Htnlbw
         sync: true
-      - key: HEYGEN_API_KEY==sk_V2_hgu_kk022rBnGCS_qrrAIotkMChE4BchhYd04gOW7qax55wC
+      - key: HEYGEN_API_KEY=sk_V2_hgu_kk022rBnGCS_qrrAIotkMChE4BchhYd04gOW7qax55wC
         sync: true
       - key: GEMINI_LIVE_MODEL=AQ.Ab8RN6IBfM5HCvQJrYwEROj2irZ0IMroAuIM-HBCsFR4Htnlbw
         value: gemini-2.5-flash-native-audio-preview
