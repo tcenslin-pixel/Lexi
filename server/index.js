@@ -3,6 +3,7 @@ import path from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { avatarConfigured, setupAvatar } from './avatar.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -22,6 +23,9 @@ const PORT = Number(process.env.PORT || 3000);
 const API_KEY = process.env.GEMINI_API_KEY || '';
 const IMAGE_API_KEY = process.env.IMAGE_API_KEY || '';
 const IMAGE_MODEL = (process.env.IMAGE_MODEL || 'gemini-nano-banana-3').replace(/^models\//, '');
+const LIVEAVATAR_API_KEY = process.env.LIVEAVATAR_API_KEY || '';
+const LIVEAVATAR_VOICE_ID = process.env.LIVEAVATAR_VOICE_ID || '';
+const LIVEAVATAR_CONTEXT_ID = process.env.LIVEAVATAR_CONTEXT_ID || '';
 const MODEL = process.env.GEMINI_LIVE_MODEL || 'gemini-4-live';
 const RESPONSE_MODALITIES = (process.env.GEMINI_RESPONSE_MODALITIES || 'AUDIO')
   .split(',')
@@ -177,11 +181,27 @@ const server = http.createServer(async (req, res) => {
         model: MODEL,
         imageConfigured: Boolean(IMAGE_API_KEY),
         imageModel: IMAGE_MODEL,
+        avatarConfigured: avatarConfigured(LIVEAVATAR_API_KEY),
       });
     }
     if (url.pathname === '/api/personality') {
       const raw = await readFile(path.join(publicDir, 'config', 'lexi-personality.json'), 'utf8');
       return sendJson(res, 200, JSON.parse(raw));
+    }
+    if (url.pathname === '/api/avatar/setup' && req.method === 'POST') {
+      if (!LIVEAVATAR_API_KEY) {
+        return sendJson(res, 503, {
+          error: 'LIVEAVATAR_API_KEY is not configured on the server. Add it to .env and restart the server.',
+        });
+      }
+      const body = await readJsonBody(req);
+      return sendJson(res, 200, await setupAvatar({
+        image: body.image,
+        emotion: body.emotion,
+        apiKey: LIVEAVATAR_API_KEY,
+        voiceId: LIVEAVATAR_VOICE_ID,
+        contextId: LIVEAVATAR_CONTEXT_ID,
+      }));
     }
     if (url.pathname === '/api/images' && req.method === 'POST') {
       if (!IMAGE_API_KEY) {

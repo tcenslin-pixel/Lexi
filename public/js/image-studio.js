@@ -63,8 +63,10 @@ export function initImageStudio({ onUseImage, onAttachExisting }) {
   const closeButton = element('image-studio-close');
   const aiTab = element('ai-image-tab');
   const localTab = element('local-image-tab');
+  const avatarTab = element('avatar-tab');
   const aiPanel = element('ai-image-panel');
   const localPanel = element('local-image-panel');
+  const avatarPanel = element('avatar-panel');
   const promptInput = element('image-prompt');
   const imageStatus = element('image-studio-status');
   const referenceButton = element('reference-image-btn');
@@ -121,13 +123,17 @@ export function initImageStudio({ onUseImage, onAttachExisting }) {
   }
 
   function selectTab(name) {
-    const ai = name === 'ai';
-    aiTab.classList.toggle('active', ai);
-    localTab.classList.toggle('active', !ai);
-    aiTab.setAttribute('aria-selected', String(ai));
-    localTab.setAttribute('aria-selected', String(!ai));
-    aiPanel.classList.toggle('hidden', !ai);
-    localPanel.classList.toggle('hidden', ai);
+    const tabs = [
+      ['ai', aiTab, aiPanel],
+      ['local', localTab, localPanel],
+      ['avatar', avatarTab, avatarPanel],
+    ];
+    for (const [key, tab, panel] of tabs) {
+      const active = key === name;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-selected', String(active));
+      panel.classList.toggle('hidden', !active);
+    }
   }
 
   function renderLocal() {
@@ -151,6 +157,7 @@ export function initImageStudio({ onUseImage, onAttachExisting }) {
 
   aiTab.addEventListener('click', () => selectTab('ai'));
   localTab.addEventListener('click', () => selectTab('local'));
+  avatarTab.addEventListener('click', () => selectTab('avatar'));
   closeButton.addEventListener('click', close);
 
   referenceButton.addEventListener('click', () => referenceInput.click());

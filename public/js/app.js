@@ -6,6 +6,7 @@ import { playStartupChime, stopStartupChime } from './sound.js';
 import * as store from './storage.js';
 import { initSettings } from './settings.js';
 import { initImageStudio } from './image-studio.js';
+import { initAvatarStudio } from './avatar.js';
 
 const SPEECH_THRESHOLD = 0.015;
 const SPEECH_END_DELAY = 1400;
@@ -398,7 +399,7 @@ async function loadPreferences() {
 }
 
 async function autoStartVoiceSession() {
-  if (callActive || manualStop) return;
+  if (document.body.classList.contains('avatar-active') || callActive || manualStop) return;
   if (navigator.permissions && navigator.permissions.query) {
     try {
       const permission = await navigator.permissions.query({ name: 'microphone' });
@@ -418,6 +419,7 @@ async function enterMainScreen() {
   mainScreen.classList.remove('hidden');
   mainOrb = new OrbImage(document.getElementById('orb-img'));
   mainOrb.setState('idle');
+  if (avatarStudio.hasSavedAvatar()) avatarStudio.activateSaved();
   setOrbStatus('Starting LEXI…');
   autoStartTimer = setTimeout(() => {
     autoStartTimer = null;
@@ -472,6 +474,12 @@ const imageStudio = initImageStudio({
     renderAttachments();
   },
   onAttachExisting: () => fileInput.click(),
+});
+
+const avatarStudio = initAvatarStudio({
+  onActiveChange: (active) => {
+    if (active && callActive) stopVoiceSession();
+  },
 });
 
 attachBtn.addEventListener('click', () => imageStudio.open());

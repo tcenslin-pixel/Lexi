@@ -40,6 +40,18 @@ transcripts are driven by Fish SDK events. If you see `agent_not_public`, comple
 
 Official voice presets include Delia, Sheila, E-girl, and Hannah (female), plus Adrian, Energetic Male, and Energetic Young (male). The Fish browser SDK does not expose pitch or speaking-speed controls. Speaking speed is an agent-level `voice.speed` setting in the Fish console/API and requires publishing to affect live sessions.
 
+## Realistic full-body avatar (HeyGen LiveAvatar)
+
+The **Image Studio → Realistic avatar** tab uses HeyGen LiveAvatar for a full-body avatar with voice and conversation. When an avatar is open, it replaces the orb and Fish call; **Back to orb** returns to the previous chat interface.
+
+1. Create a LiveAvatar API key from the **app.liveavatar.com developers** page. A regular HeyGen dashboard key may not work with `api.liveavatar.com`.
+2. Copy `.env.example` to `.env`, add `LIVEAVATAR_API_KEY`, and optionally set `LIVEAVATAR_VOICE_ID` or `LIVEAVATAR_CONTEXT_ID`.
+3. Start the Node server with `npm start` and open `http://localhost:3000`.
+4. Choose a JPEG/PNG photo with an **exact 9:16 or 16:9 ratio**, a short side of at least **1080px**, and clear head-to-feet full-body framing. Only use photos with the person's permission.
+5. Choose an emotion and select **Create realistic avatar**. The photo is sent to HeyGen; custom avatar creation is a paid add-on and may require an avatar slot. Do not upload without approval.
+
+The server creates the LEXI context, selects a female public voice when no voice ID is supplied, trains the avatar, sets its default voice, and creates the embed. The embed is saved in browser storage so it is not recreated on every visit. LiveAvatar API behavior, microphone access, and animation still need testing with your account and a compliant photo.
+
 ## Gemini Live (server mode)
 
 Gemini Live uses your backend. Your API key stays in the server's `.env`; the backend mints
@@ -67,6 +79,9 @@ connection, the exact error is shown in the app. The app never triggers billing.
 | `GEMINI_VOICE` | `Kore` | Default Gemini voice |
 | `IMAGE_API_KEY` | optional | Separate server-side key for AI image creation/editing |
 | `IMAGE_MODEL` | `gemini-nano-banana-3` | Gemini image model; your account must have access |
+| `LIVEAVATAR_API_KEY` | optional | Server-side HeyGen LiveAvatar key for realistic avatar setup |
+| `LIVEAVATAR_VOICE_ID` | optional | LiveAvatar voice ID; otherwise a female public voice is selected |
+| `LIVEAVATAR_CONTEXT_ID` | optional | Reuse an existing LiveAvatar context instead of creating one |
 | `PORT` | `3000` | Server port |
 
 ## Using it on your phone
@@ -81,6 +96,7 @@ Microphone access requires a **secure context**: `localhost` or HTTPS.
 
 ```
 server/index.js                  Backend: static hosting, ephemeral token broker, config API
+server/avatar.js                 HeyGen LiveAvatar validation and setup
 public/index.html                App shell (splash, main with call button, voice-only settings)
 public/css/styles.css            Visual identity and animations
 public/js/app.js                 Application controller, call button, attachments, voice state
@@ -88,6 +104,7 @@ public/js/live.js                Gemini Live API websocket client
 public/js/fish.js                Fish Audio agent client (Web SDK via CDN)
 public/js/audio.js               Microphone capture and audio playback
 public/js/image-studio.js        Local image editing and AI image requests
+public/js/avatar.js              Realistic avatar upload, setup, and embed controls
 public/js/orb.js                 Orb and particle animations
 public/js/storage.js             IndexedDB local storage
 public/js/settings.js            Voice-only settings logic
@@ -99,7 +116,8 @@ public/config/lexi-personality.json  LEXI personality (edit me)
 - This is a personal, single-user app: no accounts, logins, or user management by design.
 - The chat starts empty each time the app opens (previous messages are cleared). Conversation data
   and attachments stay in your browser. The only third parties contacted are
-  Google's Gemini Live API and Fish Audio, which receive audio to generate responses.
+  Google's Gemini Live API, Fish Audio, and HeyGen LiveAvatar when avatar setup is used, which receive
+  audio or avatar photos to generate responses.
 - If a connection fails, the exact error is shown in the chat — responses are never simulated.
 - Microphone and live audio behavior can only be fully verified on a real device with your keys.
 - AI image generation is optional and uses a separate server-side `IMAGE_API_KEY`. Keep the backend private or add authentication before public deployment.

@@ -51,6 +51,8 @@
         <img class="orb-flow orb-flow-purple" src="img/orb.png" alt="" aria-hidden="true" />
         <img class="orb-flow orb-flow-core" src="img/orb.png" alt="" aria-hidden="true" />
       </div>
+      <iframe id="avatar-frame" class="hidden" title="LEXI realistic avatar" allow="microphone; autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <button id="avatar-exit-btn" class="wide-btn hidden" type="button">Back to orb</button>
       <div id="orb-status">Waking up…</div>
       <div id="caption"></div>
     </div>
@@ -111,6 +113,7 @@
       <div class="image-tabs" role="tablist" aria-label="Image tools">
         <button id="ai-image-tab" class="image-tab active" type="button" role="tab" aria-selected="true">Create / AI edit</button>
         <button id="local-image-tab" class="image-tab" type="button" role="tab" aria-selected="false">Local editor</button>
+        <button id="avatar-tab" class="image-tab" type="button" role="tab" aria-selected="false">Realistic avatar</button>
       </div>
 
       <div id="ai-image-panel" class="image-panel" role="tabpanel">
@@ -155,6 +158,26 @@
           </div>
           <button id="use-edited-image" class="wide-btn primary" type="button">Use in chat</button>
         </div>
+      </div>
+
+      <div id="avatar-panel" class="image-panel hidden" role="tabpanel">
+        <label class="image-label" for="avatar-image-input">Full-body photo (JPEG or PNG)</label>
+        <button id="avatar-upload-btn" class="wide-btn" type="button">Choose full-body photo</button>
+        <input id="avatar-image-input" type="file" accept="image/png,image/jpeg" hidden />
+        <img id="avatar-preview" class="avatar-preview hidden" alt="Avatar reference preview" />
+        <label class="image-slider-label" for="avatar-emotion">Emotion</label>
+        <select id="avatar-emotion" class="image-select">
+          <option value="friendly">Friendly</option>
+          <option value="curious">Curious</option>
+          <option value="excited">Excited</option>
+          <option value="serious">Serious</option>
+          <option value="disinterested">Disinterested</option>
+          <option value="sad">Sad</option>
+        </select>
+        <p class="settings-note">Use an exact 9:16 or 16:9 photo, at least 1080px on the short side, showing the whole body from head to feet. Only use photos with the person's permission. Your photo is sent to HeyGen, and custom avatars can cost money.</p>
+        <button id="create-avatar-btn" class="wide-btn primary" type="button">Create realistic avatar</button>
+        <button id="open-avatar-btn" class="wide-btn hidden" type="button">Open avatar in chat</button>
+        <p id="avatar-status" class="settings-note" role="status">Avatar setup requires the Node server and LIVEAVATAR_API_KEY.</p>
       </div>
     </div>
   </section>
