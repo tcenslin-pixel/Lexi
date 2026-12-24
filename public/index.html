@@ -51,6 +51,8 @@
         <img class="orb-flow orb-flow-purple" src="img/orb.png" alt="" aria-hidden="true" />
         <img class="orb-flow orb-flow-core" src="img/orb.png" alt="" aria-hidden="true" />
       </div>
+      <video id="avatar-video" class="hidden" controls playsinline preload="metadata" aria-label="LEXI photo avatar video"></video>
+      <button id="avatar-exit-btn" class="wide-btn hidden" type="button">Back to orb</button>
       <div id="orb-status">Waking up…</div>
       <div id="caption"></div>
     </div>
@@ -111,6 +113,7 @@
       <div class="image-tabs" role="tablist" aria-label="Image tools">
         <button id="ai-image-tab" class="image-tab active" type="button" role="tab" aria-selected="true">Create / AI edit</button>
         <button id="local-image-tab" class="image-tab" type="button" role="tab" aria-selected="false">Local editor</button>
+        <button id="avatar-tab" class="image-tab" type="button" role="tab" aria-selected="false">Photo avatar</button>
       </div>
 
       <div id="ai-image-panel" class="image-panel" role="tabpanel">
@@ -155,6 +158,25 @@
           </div>
           <button id="use-edited-image" class="wide-btn primary" type="button">Use in chat</button>
         </div>
+      </div>
+
+      <div id="avatar-panel" class="image-panel hidden" role="tabpanel">
+        <label class="image-label" for="avatar-image-input">Portrait photo (JPEG or PNG)</label>
+        <button id="avatar-upload-btn" class="wide-btn" type="button">Choose portrait photo</button>
+        <input id="avatar-image-input" type="file" accept="image/png,image/jpeg" hidden />
+        <img id="avatar-preview" class="avatar-preview hidden" alt="Avatar reference preview" />
+        <label class="image-slider-label" for="avatar-motion-prompt">Movement</label>
+        <textarea id="avatar-motion-prompt" class="image-textarea" rows="3" maxlength="500">Turn your head gently from left to right while speaking, blink naturally, and use small hand gestures.</textarea>
+        <label class="image-slider-label" for="avatar-script">What should LEXI say?</label>
+        <textarea id="avatar-script" class="image-textarea" rows="3" maxlength="2000">Hi, I'm LEXI. How can I help you?</textarea>
+        <label class="image-slider-label" for="avatar-voice">Voice</label>
+        <select id="avatar-voice" class="image-select">
+          <option value="">Default female voice</option>
+        </select>
+        <p class="settings-note">Use a clear, front-facing portrait with good lighting. Only use photos with the person's permission. Your photo and script are sent to HeyGen, and video generation can cost money.</p>
+        <button id="create-avatar-btn" class="wide-btn primary" type="button">Create photo video with motion</button>
+        <button id="open-avatar-btn" class="wide-btn hidden" type="button">Play avatar video</button>
+        <p id="avatar-status" class="settings-note" role="status">Avatar setup requires the Node server and HEYGEN_API_KEY.</p>
       </div>
     </div>
   </section>
